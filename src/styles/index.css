@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Crucial.com Brand Palette */
+  --color-crucial-blue: #0077C8;
+  --color-crucial-blue-hover: #005FA3;
+  --color-crucial-cyan: #00A3E0;
+  --color-crucial-sky: #EBF5FC;
+  --color-crucial-navy: #0B1220;
+  --color-crucial-slate: #162238;
+
+  /* Neutrals */
+  --color-canvas: #FFFFFF;
+  --color-surface: #F4F6F9;
+  --color-surface-alt: #EAEEF3;
+  --color-line: #DCE2EA;
+  --color-line-strong: #C3CCD8;
+  --color-ink: #111827;
+  --color-ink-secondary: #4B5563;
+  --color-ink-muted: #6B7280;
+}
+
+@layer base {
+  html {
+    background-color: #FFFFFF;
+    color: #111827;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  body {
+    background-color: #FFFFFF;
+    color: #111827;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: #0077C8;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp studio surface for product photography */
+.studio-well {
+  background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #F4F6F9 100%);
+}
+
+/* Subtle tech grid pattern for dark navy hero banners */
+.tech-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(0, 163, 224, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 163, 224, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Smooth fade for mega menu and panels */
+@keyframes fadeSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide-down {
+  animation: fadeSlideDown 160ms ease-out forwards;
+}
