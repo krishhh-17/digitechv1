@@ -1,174 +1,91 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { getAllProducts, getCategories } from '../services/productService';
-import { useStore } from '../context/StoreContext';
-import { formatCategoryLabel, formatCurrency } from '../utils/storeUtils';
+import { ArrowRight, FolderTree, Headphones, Layers, ShieldCheck } from 'lucide-react';
+import { ButtonLink } from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
+
+const FOLDER_STRUCTURE = `src/
+├── app/                # App shell & route definitions
+├── components/
+│   ├── ui/             # Reusable Button, Badge, Skeletons, StudioImage
+│   ├── layout/         # AnnouncementBar, Navbar, MegaMenu, Footer
+│   ├── home/           # HeroShowcase, UpgradeFinder, CategoryShowcase...
+│   ├── product/        # ProductCard, ProductGrid
+│   └── cart/           # CartDrawer, CartItemRow
+├── context/            # Global StoreContext (localStorage)
+├── data/               # Navigation, hero slides, advisor options
+├── hooks/              # useProducts, useDebounce
+├── pages/              # Home, Products, Detail, Compare, Enquiry, About
+├── services/           # Fake Store API service layer
+├── styles/             # Tailwind v4 design tokens
+├── types/              # TypeScript interfaces
+└── utils/              # Formatters, filters, sorting helpers`;
 
 export function AboutPage() {
-  const { cartCount, wishlistItems, compareItems, enquiries } = useStore();
-  const [productCount, setProductCount] = useState<number | null>(null);
-  const [categories, setCategories] = useState<string[]>([]);
-  const [priceRange, setPriceRange] = useState<{ min: number; max: number } | null>(
-    null
-  );
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([getAllProducts(), getCategories()])
-      .then(([products, cats]) => {
-        if (!active) return;
-        setProductCount(products.length);
-        setCategories(cats);
-        if (products.length > 0) {
-          const prices = products.map((p) => p.price);
-          setPriceRange({ min: Math.min(...prices), max: Math.max(...prices) });
-        }
-      })
-      .catch(() => {
-        // Leave counts unavailable gracefully
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
   return (
-    <div className="mx-auto max-w-[1360px] px-5 pt-10 sm:px-8">
-      <div className="max-w-3xl border-b border-[#232834] pb-10">
-        <p className="text-xs font-medium text-[#8C96A8]">
-          Project scope · Service & installation guidance
-        </p>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#F3F5F8] sm:text-4xl">
-          About DigiTech Industrial MiniShop
+    <div className="mx-auto max-w-[1360px] px-5 py-12 sm:px-8">
+      <div className="rounded-2xl bg-[#0B1220] p-8 text-white sm:p-12">
+        <Badge tone="cyan">Support & Architecture</Badge>
+        <h1 className="mt-4 max-w-2xl font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+          Built with Crucial-inspired clarity and modular React folders.
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-[#B2BAC8]">
-          DigiTech Industrial MiniShop is a responsive, frontend-only e-commerce
-          demonstration inspired by industrial and technical supply procurement.
-          Every product, price, image, category, and rating shown across this
-          application comes directly from the public Fake Store API.
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base">
+          This frontend pairs a clean, light-first enterprise hardware aesthetic
+          with structured component architecture. All product data is loaded
+          directly from the public Fake Store API.
         </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <ButtonLink to="/products" variant="primary" size="md">
+            <span>Explore Catalogue</span>
+            <ArrowRight className="h-4 w-4" />
+          </ButtonLink>
+          <ButtonLink to="/enquiry" variant="outline-light" size="md">
+            <span>Start Enquiry</span>
+          </ButtonLink>
+        </div>
       </div>
 
-      {/* Read-Only Product & Session Overview */}
-      <section className="py-12">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="font-display text-xl font-semibold text-[#F3F5F8]">
-              Read-Only Catalogue Overview
+      <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+        {[
+          {
+            icon: Layers,
+            title: 'Modular UI System',
+            copy: 'Primitive buttons, badges, headings, and skeletons are cleanly decoupled under components/ui/.',
+          },
+          {
+            icon: ShieldCheck,
+            title: 'Transparent Data Scope',
+            copy: 'No backend, fake payments, or invented hardware specs. Only verified API fields are compared.',
+          },
+          {
+            icon: Headphones,
+            title: 'Procurement Ready',
+            copy: 'Supports persistent cart, side-by-side compare matrix, wishlist, and quotation reference IDs.',
+          },
+        ].map(({ icon: Icon, title, copy }) => (
+          <div
+            key={title}
+            className="rounded-xl border border-[#DCE2EA] bg-white p-6 shadow-sm"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EBF5FC] text-[#0077C8]">
+              <Icon className="h-5 w-5" />
+            </div>
+            <h2 className="mt-4 font-display text-lg font-bold text-[#111827]">
+              {title}
             </h2>
-            <p className="mt-1 text-xs text-[#8C96A8]">
-              Live summary derived from Fake Store API and this browser’s local
-              storage. No inventory editing or backend administration is included.
-            </p>
+            <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">{copy}</p>
           </div>
+        ))}
+      </div>
+
+      <section className="mt-12 rounded-2xl border border-[#DCE2EA] bg-[#F4F6F9] p-6 sm:p-8">
+        <div className="flex items-center gap-2.5">
+          <FolderTree className="h-5 w-5 text-[#0077C8]" />
+          <h2 className="font-display text-xl font-bold text-[#111827]">
+            Structured Project Folders
+          </h2>
         </div>
-
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-lg border border-[#232834] bg-[#12151C] p-5">
-            <p className="text-xs text-[#8C96A8]">API Products Loaded</p>
-            <p className="mt-2 font-mono text-2xl font-medium tabular-nums text-[#F3F5F8]">
-              {productCount !== null ? productCount : '—'}
-            </p>
-          </div>
-          <div className="rounded-lg border border-[#232834] bg-[#12151C] p-5">
-            <p className="text-xs text-[#8C96A8]">Dynamic Categories</p>
-            <p className="mt-2 font-mono text-2xl font-medium tabular-nums text-[#F3F5F8]">
-              {categories.length > 0 ? categories.length : '—'}
-            </p>
-          </div>
-          <div className="rounded-lg border border-[#232834] bg-[#12151C] p-5">
-            <p className="text-xs text-[#8C96A8]">Catalogue Price Band</p>
-            <p className="mt-2 font-mono text-lg font-medium tabular-nums text-[#E5A93B]">
-              {priceRange
-                ? `${formatCurrency(priceRange.min)} – ${formatCurrency(priceRange.max)}`
-                : '—'}
-            </p>
-          </div>
-          <div className="rounded-lg border border-[#232834] bg-[#12151C] p-5">
-            <p className="text-xs text-[#8C96A8]">Saved Demo Enquiries</p>
-            <p className="mt-2 font-mono text-2xl font-medium tabular-nums text-[#F3F5F8]">
-              {enquiries.length}
-            </p>
-          </div>
-        </div>
-
-        {categories.length > 0 && (
-          <p className="mt-4 text-xs text-[#8C96A8]">
-            Active API categories:{' '}
-            {categories.map((c) => formatCategoryLabel(c)).join(' · ')} · Local
-            session: {cartCount} in cart, {compareItems.length} in compare,{' '}
-            {wishlistItems.length} saved.
-          </p>
-        )}
-      </section>
-
-      {/* Service & Installation Information */}
-      <section className="border-t border-[#232834] py-12">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <h2 className="font-display text-2xl font-semibold tracking-tight text-[#F3F5F8]">
-              Service & Installation Support
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#B2BAC8]">
-              In a full company-approved deployment, DigiTech Solutions can
-              extend this storefront with verified installation scheduling,
-              on-site commissioning, and technical support routing.
-            </p>
-            <Link
-              to="/enquiry"
-              className="mt-6 inline-flex h-11 items-center gap-2 rounded-md bg-[#E5A93B] px-5 text-sm font-semibold text-[#0A0C10] hover:bg-[#F0BA52]"
-            >
-              <span>Try Demo Service Enquiry</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-7">
-            <div className="rounded-lg border border-[#232834] bg-[#12151C] p-6">
-              <p className="font-mono text-xs text-[#8C96A8]">01.</p>
-              <h3 className="mt-2 font-display text-base font-semibold text-[#F3F5F8]">
-                Installation Requests
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#8C96A8]">
-                Customers select “Installation Consultation” on the enquiry page
-                to describe site access, quantities, and preferred dates.
-              </p>
-            </div>
-            <div className="rounded-lg border border-[#232834] bg-[#12151C] p-6">
-              <p className="font-mono text-xs text-[#8C96A8]">02.</p>
-              <h3 className="mt-2 font-display text-base font-semibold text-[#F3F5F8]">
-                Technical Assistance
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#8C96A8]">
-                Product information panels stay faithful to actual supplier
-                fields; future phases can connect official PDF datasheets and
-                compatibility rules.
-              </p>
-            </div>
-            <div className="rounded-lg border border-[#232834] bg-[#12151C] p-6">
-              <p className="font-mono text-xs text-[#8C96A8]">03.</p>
-              <h3 className="mt-2 font-display text-base font-semibold text-[#F3F5F8]">
-                Service Layer Isolation
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#8C96A8]">
-                All four Fake Store API endpoints live inside a single service
-                module so a company backend can later replace the data source
-                without rebuilding the UI.
-              </p>
-            </div>
-            <div className="rounded-lg border border-[#232834] bg-[#12151C] p-6">
-              <p className="font-mono text-xs text-[#8C96A8]">04.</p>
-              <h3 className="mt-2 font-display text-base font-semibold text-[#F3F5F8]">
-                Transparent Boundaries
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#8C96A8]">
-                No real payments, user accounts, live inventory updates, or
-                server-side quote submissions occur in this demonstration phase.
-              </p>
-            </div>
-          </div>
-        </div>
+        <pre className="mt-4 overflow-x-auto rounded-xl bg-[#0B1220] p-5 font-mono text-xs leading-relaxed text-[#E2E8F0]">
+          {FOLDER_STRUCTURE}
+        </pre>
       </section>
     </div>
   );
