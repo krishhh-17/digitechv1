@@ -34,6 +34,9 @@ export function notFoundHandler(req: Request, res: Response): void {
 interface MongoLikeError {
   name?: string;
   code?: number | string;
+  type?: string;
+  status?: number;
+  statusCode?: number;
   message?: string;
   path?: string;
   keyPattern?: Record<string, unknown>;
@@ -72,6 +75,32 @@ export function errorHandler(
   }
 
   const errObj = (err && typeof err === 'object' ? err : {}) as MongoLikeError;
+
+  if (
+    errObj.type === 'entity.too.large' ||
+    errObj.status === 413 ||
+    errObj.statusCode === 413
+  ) {
+    res.status(413).json({
+      error: {
+        code: 'PAYLOAD_TOO_LARGE',
+        message: 'Request payload exceeds the 1 MB limit',
+        details: [],
+      },
+    });
+    return;
+  }
+
+  if (errObj.type === 'entity.parse.failed') {
+    res.status(400).json({
+      error: {
+        code: 'INVALID_JSON_PAYLOAD',
+        message: 'Malformed JSON request body',
+        details: [],
+      },
+    });
+    return;
+  }
 
   if (errObj.name === 'MulterError') {
     const isSizeError = errObj.code === 'LIMIT_FILE_SIZE';

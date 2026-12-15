@@ -37,3 +37,37 @@ export const enquiryRateLimiter = rateLimit({
     );
   },
 });
+
+export const enquiryTrackRateLimiter = rateLimit({
+  windowMs: FIFTEEN_MINUTES_MS,
+  limit: 60,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skip: () => env.NODE_ENV === 'test',
+  handler: (_req, _res, next) => {
+    next(
+      new AppError(
+        429,
+        'RATE_LIMIT_EXCEEDED',
+        'Too many tracking requests. Please try again in 15 minutes.'
+      )
+    );
+  },
+});
+
+export const paymentRateLimiter = rateLimit({
+  windowMs: FIFTEEN_MINUTES_MS,
+  limit: 30,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skip: () => env.NODE_ENV === 'test' || process.env.NODE_ENV === 'test',
+  handler: (_req, _res, next) => {
+    next(
+      new AppError(
+        429,
+        'RATE_LIMIT_EXCEEDED',
+        'Too many payment order requests. Please try again in 15 minutes.'
+      )
+    );
+  },
+});

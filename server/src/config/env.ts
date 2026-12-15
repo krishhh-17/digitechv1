@@ -15,6 +15,17 @@ const baseEnvSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().trim().optional(),
   CLOUDINARY_API_KEY: z.string().trim().optional(),
   CLOUDINARY_API_SECRET: z.string().trim().optional(),
+  RAZORPAY_KEY_ID: z.string().trim().optional(),
+  RAZORPAY_KEY_SECRET: z.string().trim().optional(),
+  RAZORPAY_WEBHOOK_SECRET: z.string().trim().optional(),
+  RAZORPAY_CURRENCY: z.preprocess(
+    (val) => {
+      if (typeof val !== 'string') return val;
+      const trimmed = val.trim().toUpperCase();
+      return trimmed === '' ? undefined : trimmed;
+    },
+    z.enum(['USD', 'INR']).default('USD')
+  ),
   ADMIN_SEED_EMAIL: z.string().trim().email().default('admin@digitech.local'),
   ADMIN_SEED_PASSWORD: z.string().optional(),
 });
@@ -29,6 +40,10 @@ export interface EnvConfig {
   CLOUDINARY_CLOUD_NAME?: string;
   CLOUDINARY_API_KEY?: string;
   CLOUDINARY_API_SECRET?: string;
+  RAZORPAY_KEY_ID?: string;
+  RAZORPAY_KEY_SECRET?: string;
+  RAZORPAY_WEBHOOK_SECRET?: string;
+  RAZORPAY_CURRENCY: 'USD' | 'INR';
   ADMIN_SEED_EMAIL: string;
   ADMIN_SEED_PASSWORD?: string;
 }
@@ -86,6 +101,10 @@ export function parseEnv(rawEnv: NodeJS.ProcessEnv = process.env): EnvConfig {
     CLOUDINARY_CLOUD_NAME: parsed.CLOUDINARY_CLOUD_NAME || undefined,
     CLOUDINARY_API_KEY: parsed.CLOUDINARY_API_KEY || undefined,
     CLOUDINARY_API_SECRET: parsed.CLOUDINARY_API_SECRET || undefined,
+    RAZORPAY_KEY_ID: parsed.RAZORPAY_KEY_ID || undefined,
+    RAZORPAY_KEY_SECRET: parsed.RAZORPAY_KEY_SECRET || undefined,
+    RAZORPAY_WEBHOOK_SECRET: parsed.RAZORPAY_WEBHOOK_SECRET || undefined,
+    RAZORPAY_CURRENCY: parsed.RAZORPAY_CURRENCY,
     ADMIN_SEED_EMAIL: parsed.ADMIN_SEED_EMAIL,
     ADMIN_SEED_PASSWORD: parsed.ADMIN_SEED_PASSWORD || undefined,
   };
@@ -93,10 +112,12 @@ export function parseEnv(rawEnv: NodeJS.ProcessEnv = process.env): EnvConfig {
 
 export const env: EnvConfig = parseEnv(process.env);
 
-function isPlaceholderOrEmpty(value?: string): boolean {
+export function isPlaceholderOrEmpty(value?: string): boolean {
   const trimmed = value?.trim();
   if (!trimmed) return true;
-  return /^<[^>]+>$/.test(trimmed);
+  if (/^<[^>]+>$/.test(trimmed)) return true;
+  if (/^(your_|change-this|placeholder)/i.test(trimmed)) return true;
+  return false;
 }
 
 export function isCloudinaryConfigured(config: EnvConfig = env): boolean {
