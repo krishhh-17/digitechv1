@@ -8,6 +8,13 @@ export type EnquiryRequestType =
 
 export type EnquiryStatus = 'new' | 'reviewing' | 'quoted' | 'won' | 'closed';
 
+export type EnquiryPaymentStatus =
+  | 'unpaid'
+  | 'pending'
+  | 'paid'
+  | 'failed'
+  | 'refunded';
+
 export interface EnquiryItemSnapshot {
   productId: Types.ObjectId;
   legacyId?: number;
@@ -41,6 +48,9 @@ export interface EnquiryDocument {
   assignedTo?: Types.ObjectId;
   internalNotes: EnquiryInternalNote[];
   quotedAmount?: number;
+  paymentStatus?: EnquiryPaymentStatus;
+  latestPaymentId?: Types.ObjectId;
+  paidAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -118,6 +128,17 @@ const enquirySchema = new Schema<EnquiryDocument>(
     },
     internalNotes: { type: [internalNoteSchema], default: [] },
     quotedAmount: { type: Number, min: 0, required: false },
+    paymentStatus: {
+      type: String,
+      enum: ['unpaid', 'pending', 'paid', 'failed', 'refunded'],
+      default: 'unpaid',
+    },
+    latestPaymentId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Payment',
+      required: false,
+    },
+    paidAt: { type: Date, required: false },
   },
   {
     collection: 'enquiries',
