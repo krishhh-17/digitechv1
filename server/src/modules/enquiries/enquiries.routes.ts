@@ -1,5 +1,8 @@
 import { Router } from 'express';
-import { enquiryRateLimiter } from '../../middleware/rateLimit';
+import {
+  enquiryRateLimiter,
+  enquiryTrackRateLimiter,
+} from '../../middleware/rateLimit';
 import { validate } from '../../middleware/validate';
 import {
   createEnquiryHandler,
@@ -22,7 +25,7 @@ router.post(
 
 router.get(
   '/track/:referenceId',
-  enquiryRateLimiter,
+  enquiryTrackRateLimiter,
   validate({
     params: trackEnquiryParamsSchema,
     query: trackEnquiryQuerySchema,

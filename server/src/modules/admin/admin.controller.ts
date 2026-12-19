@@ -6,6 +6,7 @@ import type {
   AdminCreateUserBody,
   AdminExportEnquiriesQuery,
   AdminListEnquiriesQuery,
+  AdminListPaymentsQuery,
   AdminListProductsQuery,
   AdminUpdateCategoryBody,
   AdminUpdateEnquiryBody,
@@ -24,9 +25,11 @@ import {
   getAdminCategoryById,
   getAdminDashboardData,
   getAdminEnquiryById,
+  getAdminPaymentById,
   getAdminProductById,
   listAdminCategories,
   listAdminEnquiries,
+  listAdminPayments,
   listAdminProducts,
   listAdminUsers,
   updateAdminCategory,
@@ -326,6 +329,33 @@ export async function deleteUserHandler(
       throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
     }
     const result = await deleteAdminUser(String(req.params.id), req.user.id);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listPaymentsHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const query = req.query as unknown as AdminListPaymentsQuery;
+    const result = await listAdminPayments(query);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getPaymentHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const result = await getAdminPaymentById(String(req.params.id));
     res.status(200).json(result);
   } catch (err) {
     next(err);

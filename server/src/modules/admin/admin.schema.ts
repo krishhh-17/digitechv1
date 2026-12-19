@@ -161,3 +161,23 @@ export const adminUpdateUserSchema = z.object({
 
 export type AdminCreateUserBody = z.infer<typeof adminCreateUserSchema>;
 export type AdminUpdateUserBody = z.infer<typeof adminUpdateUserSchema>;
+
+export const PAYMENT_STATUSES = [
+  'created',
+  'authorized',
+  'captured',
+  'failed',
+  'refunded',
+] as const;
+
+export const PAYMENT_MODES = ['mock', 'live'] as const;
+
+export const adminListPaymentsQuerySchema = z.object({
+  status: z.enum(['all', ...PAYMENT_STATUSES]).optional().default('all'),
+  mode: z.enum(['all', ...PAYMENT_MODES]).optional().default('all'),
+  search: z.string().trim().optional(),
+  page: z.coerce.number().finite().int().min(1).optional().default(1),
+  limit: z.coerce.number().finite().int().min(1).max(100).optional().default(20),
+});
+
+export type AdminListPaymentsQuery = z.infer<typeof adminListPaymentsQuerySchema>;

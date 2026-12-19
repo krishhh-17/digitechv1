@@ -8,8 +8,11 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { adminRouter } from './modules/admin/admin.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { categoriesRouter } from './modules/categories/categories.routes';
+import { contentRouter } from './modules/content/content.routes';
 import { enquiriesRouter } from './modules/enquiries/enquiries.routes';
 import { healthRouter } from './modules/health/health.routes';
+import { paymentsWebhookHandler } from './modules/payments/payments.controller';
+import { paymentsRouter } from './modules/payments/payments.routes';
 import { productsRouter } from './modules/products/products.routes';
 import { uploadsRouter } from './modules/uploads/uploads.routes';
 
@@ -28,6 +31,13 @@ export function createApp(): Express {
     app.use(morgan('dev'));
   }
 
+  // Raw body parser for Razorpay webhook HMAC verification MUST precede express.json()
+  app.post(
+    '/api/v1/payments/webhook',
+    express.raw({ type: 'application/json', limit: '1mb' }),
+    paymentsWebhookHandler
+  );
+
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true }));
   app.use(cookieParser());
@@ -43,7 +53,9 @@ export function createApp(): Express {
         health: '/api/v1/health',
         products: '/api/v1/products',
         categories: '/api/v1/categories',
+        content: '/api/v1/content',
         enquiries: '/api/v1/enquiries',
+        payments: '/api/v1/payments',
         auth: '/api/v1/auth',
         admin: '/api/v1/admin',
         uploads: '/api/v1/admin/uploads',
@@ -59,7 +71,9 @@ export function createApp(): Express {
         health: '/api/v1/health',
         products: '/api/v1/products',
         categories: '/api/v1/categories',
+        content: '/api/v1/content',
         enquiries: '/api/v1/enquiries',
+        payments: '/api/v1/payments',
         auth: '/api/v1/auth',
         admin: '/api/v1/admin',
         uploads: '/api/v1/admin/uploads',
@@ -72,9 +86,11 @@ export function createApp(): Express {
   // Public API v1 routes
   app.use('/api/v1/health', healthRouter);
   app.use('/api/v1/categories', categoriesRouter);
+  app.use('/api/v1/content', contentRouter);
   app.use('/api/v1/products', productsRouter);
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/enquiries', enquiriesRouter);
+  app.use('/api/v1/payments', paymentsRouter);
 
   // Admin API v1 routes
   app.use('/api/v1/admin/uploads', uploadsRouter);

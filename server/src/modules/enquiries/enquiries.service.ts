@@ -184,7 +184,7 @@ export async function trackPublicEnquiry(referenceId: string, email: string) {
     email: email.trim().toLowerCase(),
   })
     .select(
-      'referenceId status requestType totalAmount quotedAmount items createdAt updatedAt'
+      'referenceId status paymentStatus requestType totalAmount quotedAmount paidAt items createdAt updatedAt'
     )
     .lean();
 
@@ -200,9 +200,11 @@ export async function trackPublicEnquiry(referenceId: string, email: string) {
     enquiry: {
       referenceId: doc.referenceId,
       status: doc.status,
+      paymentStatus: doc.paymentStatus ?? 'unpaid',
       requestType: doc.requestType,
       totalAmount: doc.totalAmount,
       quotedAmount: doc.quotedAmount ?? null,
+      paidAt: doc.paidAt ?? null,
       itemCount: (doc.items ?? []).reduce((sum, item) => sum + item.quantity, 0),
       createdAt: doc.createdAt,
       updatedAt: doc.updatedAt,

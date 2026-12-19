@@ -12,6 +12,7 @@ import {
   type EnquiryDocument,
   type EnquiryStatus,
 } from '../../models/Enquiry';
+import { Payment, type PaymentDocument } from '../../models/Payment';
 import { Product, type ProductDocument, type ProductImage } from '../../models/Product';
 import { User } from '../../models/User';
 import { applyCloudinaryAutoTransform } from '../products/products.mapper';
@@ -23,6 +24,7 @@ import {
   type AdminCreateUserBody,
   type AdminExportEnquiriesQuery,
   type AdminListEnquiriesQuery,
+  type AdminListPaymentsQuery,
   type AdminListProductsQuery,
   type AdminUpdateCategoryBody,
   type AdminUpdateEnquiryBody,
@@ -184,6 +186,8 @@ function toAdminEnquiryDto(doc: EnquiryDocument & { assignedTo?: unknown }) {
     })),
     totalAmount: doc.totalAmount,
     status: doc.status,
+    paymentStatus: doc.paymentStatus ?? 'unpaid',
+    paidAt: doc.paidAt ?? null,
     assignedTo: doc.assignedTo ?? null,
     internalNotes: (doc.internalNotes ?? []).map((note) => ({
       _id: note._id ? String(note._id) : undefined,
@@ -212,6 +216,7 @@ export async function getAdminDashboardData() {
     statusCounts,
     quotedAggregate,
     recentEnquiries,
+    paidPaymentsAggregate,
   ] = await Promise.all([
     Product.countDocuments({}),
     Product.countDocuments({ isActive: true }),
@@ -237,6 +242,16 @@ export async function getAdminDashboardData() {
       .limit(10)
       .populate('assignedTo', 'name email')
       .lean(),
+    Payment.aggregate<{ _id: null; count: number; totalAmount: number }>([
+      { $match: { status: 'captured' } },
+      {
+        $group: {
+          _id: null,
+          count: { $sum: 1 },
+          totalAmount: { $sum: '$amount' },
+        },
+      },
+    ]),
   ]);
 
   const enquiryBreakdown: Record<EnquiryStatus, number> = {
@@ -255,6 +270,9 @@ export async function getAdminDashboardData() {
 
   const quotedValue =
     Math.round((quotedAggregate[0]?.quotedValue ?? 0) * 100) / 100;
+  const paidPaymentsCount = paidPaymentsAggregate[0]?.count ?? 0;
+  const paidRevenue =
+    Math.round((paidPaymentsAggregate[0]?.totalAmount ?? 0) * 100) / 100;
 
   return {
     kpis: {
@@ -266,6 +284,8 @@ export async function getAdminDashboardData() {
       newEnquiries: enquiryBreakdown.new,
       quotedEnquiries: enquiryBreakdown.quoted,
       quotedValue,
+      paidPaymentsCount,
+      paidRevenue,
     },
     enquiryBreakdown,
     recentEnquiries: recentEnquiries.map((doc) =>
@@ -1008,9 +1028,13 @@ export async function deleteAdminEnquiry(id: string) {
     throw new AppError(404, 'ENQUIRY_NOT_FOUND', 'Enquiry not found');
   }
 
+  // Cascade-delete linked payments so /admin/payments and dashboard stay in sync
+  const deletedPayments = await Payment.deleteMany({ enquiryId: deleted._id });
+
   return {
     deleted: true,
     id: String(deleted._id),
+    paymentsDeleted: deletedPayments.deletedCount ?? 0,
   };
 }
 
@@ -1168,5 +1192,108 @@ export async function deleteAdminUser(id: string, actorId: string) {
   return {
     deleted: true,
     id: String(deleted._id),
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Payments Admin                                                             */
+/* -------------------------------------------------------------------------- */
+
+function toAdminPaymentDto(doc: PaymentDocument, includeEvents = false) {
+  return {
+    _id: String(doc._id),
+    enquiryId: String(doc.enquiryId),
+    referenceId: doc.referenceId,
+    customerEmail: doc.customerEmail,
+    customerName: doc.customerName,
+    amount: doc.amount,
+    amountPaise: doc.amountPaise,
+    currency: doc.currency,
+    mode: doc.mode,
+    status: doc.status,
+    razorpayOrderId: doc.razorpayOrderId,
+    razorpayPaymentId: doc.razorpayPaymentId ?? null,
+    method: doc.method ?? null,
+    failureCode: doc.failureCode ?? null,
+    failureDescription: doc.failureDescription ?? null,
+    refundId: doc.refundId ?? null,
+    refundedAmountPaise: doc.refundedAmountPaise ?? 0,
+    lastWebhookEvent: doc.lastWebhookEvent ?? null,
+    lastWebhookAt: doc.lastWebhookAt ?? null,
+    paidAt: doc.paidAt ?? null,
+    webhookEventsCount: (doc.webhookEvents ?? []).length,
+    ...(includeEvents
+      ? {
+          webhookEvents: (doc.webhookEvents ?? []).map((evt) => ({
+            eventId: evt.eventId ?? null,
+            event: evt.event,
+            paymentId: evt.paymentId ?? null,
+            status: evt.status,
+            receivedAt: evt.receivedAt,
+            payloadHash: evt.payloadHash,
+          })),
+        }
+      : {}),
+    createdAt: doc.createdAt,
+    updatedAt: doc.updatedAt,
+  };
+}
+
+export async function listAdminPayments(query: AdminListPaymentsQuery) {
+  const filter: FilterQuery<PaymentDocument> = {};
+
+  if (query.status && query.status !== 'all') {
+    filter.status = query.status;
+  }
+
+  if (query.mode && query.mode !== 'all') {
+    filter.mode = query.mode;
+  }
+
+  if (query.search) {
+    const regex = new RegExp(escapeRegex(query.search), 'i');
+    filter.$or = [
+      { referenceId: regex },
+      { customerEmail: regex },
+      { customerName: regex },
+      { razorpayOrderId: regex },
+      { razorpayPaymentId: regex },
+    ];
+  }
+
+  const skip = (query.page - 1) * query.limit;
+
+  const [docs, total] = await Promise.all([
+    Payment.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(query.limit)
+      .lean(),
+    Payment.countDocuments(filter),
+  ]);
+
+  return {
+    payments: docs.map((doc) =>
+      toAdminPaymentDto(doc as unknown as PaymentDocument, false)
+    ),
+    pagination: {
+      page: query.page,
+      limit: query.limit,
+      total,
+      totalPages: total === 0 ? 0 : Math.ceil(total / query.limit),
+    },
+  };
+}
+
+export async function getAdminPaymentById(id: string) {
+  assertValidObjectId(id, 'payment');
+
+  const doc = await Payment.findById(id).lean();
+  if (!doc) {
+    throw new AppError(404, 'PAYMENT_NOT_FOUND', 'Payment not found');
+  }
+
+  return {
+    payment: toAdminPaymentDto(doc as unknown as PaymentDocument, true),
   };
 }

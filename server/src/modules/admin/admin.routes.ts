@@ -1,6 +1,13 @@
-import { Router } from 'express';
+import { Router, type NextFunction, type Request, type Response } from 'express';
 import { requireAuth, requireRole } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
+import {
+  getOrCreateSiteContent,
+  updateSiteContent,
+  updateSiteContentSchema,
+  type UpdateSiteContentBody,
+} from '../content/content.routes';
+import { getSystemDiagnostics } from './diagnostics.service';
 import {
   createCategoryHandler,
   createProductHandler,
@@ -13,9 +20,11 @@ import {
   getCategoryHandler,
   getDashboardHandler,
   getEnquiryHandler,
+  getPaymentHandler,
   getProductHandler,
   listCategoriesHandler,
   listEnquiriesHandler,
+  listPaymentsHandler,
   listProductsHandler,
   listUsersHandler,
   updateCategoryHandler,
@@ -29,6 +38,7 @@ import {
   adminCreateUserSchema,
   adminExportEnquiriesQuerySchema,
   adminListEnquiriesQuerySchema,
+  adminListPaymentsQuerySchema,
   adminListProductsQuerySchema,
   adminUpdateCategorySchema,
   adminUpdateEnquirySchema,
@@ -42,6 +52,47 @@ router.use(requireAuth);
 
 // Dashboard
 router.get('/dashboard', requireRole('admin', 'editor'), getDashboardHandler);
+
+// System, Middleware & Controller Diagnostics
+router.get(
+  '/diagnostics',
+  requireRole('admin'),
+  async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await getSystemDiagnostics();
+      res.status(200).json(data);
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+// Site Content CMS
+router.get(
+  '/content',
+  requireRole('admin', 'editor'),
+  async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await getOrCreateSiteContent();
+      res.status(200).json(data);
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+router.patch(
+  '/content',
+  requireRole('admin'),
+  validate({ body: updateSiteContentSchema }),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await updateSiteContent(req.body as UpdateSiteContentBody);
+      res.status(200).json(data);
+    } catch (err) {
+      next(err);
+    }
+  }
+);
 
 // Products
 router.get(
@@ -135,5 +186,18 @@ router.patch(
   updateUserHandler
 );
 router.delete('/users/:id', requireRole('admin'), deleteUserHandler);
+
+// Payments
+router.get(
+  '/payments',
+  requireRole('admin', 'editor'),
+  validate({ query: adminListPaymentsQuerySchema }),
+  listPaymentsHandler
+);
+router.get(
+  '/payments/:id',
+  requireRole('admin', 'editor'),
+  getPaymentHandler
+);
 
 export const adminRouter = router;
