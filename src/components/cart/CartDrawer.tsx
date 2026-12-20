@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ShoppingCart, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { formatCurrency } from '../../utils/storeUtils';
 import { CartItemRow } from './CartItemRow';
@@ -38,29 +38,30 @@ export function CartDrawer() {
     >
       <button
         type="button"
-        aria-label="Close shopping cart"
+        aria-label="Close cart"
         onClick={closeCart}
-        className="fixed inset-0 bg-[#0B1220]/60 backdrop-blur-[2px] cursor-pointer"
+        className="fixed inset-0 bg-[#0F172A]/50 cursor-pointer"
       />
 
       <aside className="relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#DCE2EA] px-6 py-5">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-5">
           <div>
             <h2
               id="cart-drawer-title"
-              className="font-display text-lg font-bold text-[#111827]"
+              className="font-display text-lg font-bold text-[#0F172A]"
             >
-              Shopping Cart
+              Quotation cart
             </h2>
-            <p className="mt-0.5 text-xs text-[#6B7280]">
-              {cartCount} {cartCount === 1 ? 'item' : 'items'} · Saved locally
+            <p className="mt-0.5 text-xs text-[#64748B]">
+              {cartCount} {cartCount === 1 ? 'item' : 'items'} saved in this
+              browser
             </p>
           </div>
           <button
             type="button"
             onClick={closeCart}
-            aria-label="Close cart drawer"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#DCE2EA] text-[#374151] transition-colors hover:bg-[#F4F6F9] cursor-pointer"
+            aria-label="Close cart"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#CBD5E1] text-[#334155] transition-colors hover:bg-[#F5F7FA] cursor-pointer"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -69,25 +70,18 @@ export function CartDrawer() {
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {cart.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EBF5FC] text-[#0077C8]">
-                <ShoppingCart className="h-6 w-6" aria-hidden="true" />
-              </div>
-              <h3 className="mt-5 font-display text-base font-bold text-[#111827]">
+              <h3 className="font-display text-base font-bold text-[#0F172A]">
                 Your cart is empty
               </h3>
-              <p className="mt-2 max-w-xs text-sm text-[#4B5563]">
-                Add products from the catalogue to build a supply cart or prepare
-                a quotation enquiry.
+              <p className="mt-2 max-w-xs text-sm text-[#475569]">
+                Add items from the catalogue to submit a quotation request.
               </p>
               <div onClick={closeCart} className="mt-6">
-                <ButtonLink to="/products">
-                  <span>Shop Products</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </ButtonLink>
+                <ButtonLink to="/products">Browse catalogue</ButtonLink>
               </div>
             </div>
           ) : (
-            <ul className="divide-y divide-[#EAEEF3]">
+            <ul className="divide-y divide-[#E2E8F0]">
               {cart.map((item) => (
                 <CartItemRow
                   key={item.product.id}
@@ -102,47 +96,36 @@ export function CartDrawer() {
         </div>
 
         {cart.length > 0 && (
-          <div className="border-t border-[#DCE2EA] bg-[#F4F6F9] px-6 py-5">
-            <div className="space-y-2 text-sm">
-              <div className="flex items-center justify-between text-[#4B5563]">
-                <span>Subtotal</span>
-                <span className="font-mono font-medium tabular-nums text-[#111827]">
-                  {formatCurrency(cartSubtotal)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-[#6B7280]">
-                <span>Shipping (Demo)</span>
-                <span className="text-xs font-semibold text-emerald-700">Free</span>
-              </div>
-              <div className="flex items-center justify-between border-t border-[#DCE2EA] pt-3 text-base font-bold text-[#111827]">
-                <span>Estimated Total</span>
-                <span className="font-mono tabular-nums text-[#0077C8]">
-                  {formatCurrency(cartSubtotal)}
-                </span>
-              </div>
+          <div className="border-t border-[#E2E8F0] bg-[#F5F7FA] px-6 py-5">
+            <div className="flex items-center justify-between text-base font-semibold text-[#0F172A]">
+              <span>Estimated subtotal</span>
+              <span className="tabular-nums">{formatCurrency(cartSubtotal)}</span>
             </div>
+            <p className="mt-1 text-xs text-[#64748B]">
+              Final unit totals are verified against live catalogue prices when
+              you submit your enquiry.
+            </p>
 
-            <div className="mt-5 flex flex-col gap-2.5">
+            <div className="mt-5 flex flex-col gap-3">
               <Link
                 to="/enquiry"
                 onClick={closeCart}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#0077C8] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#005FA3]"
+                className="inline-flex h-11 w-full items-center justify-center rounded-md bg-[#0070B8] px-5 text-sm font-medium text-white transition-colors hover:bg-[#005A94]"
               >
-                <span>Proceed to Quotation Enquiry</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                Submit enquiry
               </Link>
-              <div className="flex items-center justify-between gap-3 pt-1">
+              <div className="flex items-center justify-between text-xs">
                 <Link
                   to="/products"
                   onClick={closeCart}
-                  className="text-xs font-semibold text-[#0077C8] hover:text-[#005FA3]"
+                  className="font-medium text-[#0070B8] hover:text-[#005A94]"
                 >
-                  Continue shopping
+                  Continue browsing
                 </Link>
                 <button
                   type="button"
                   onClick={clearCart}
-                  className="text-xs font-medium text-[#6B7280] hover:text-red-600 cursor-pointer"
+                  className="text-[#64748B] hover:text-red-600 cursor-pointer"
                 >
                   Clear cart
                 </button>

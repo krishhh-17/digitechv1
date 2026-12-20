@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   Bookmark,
-  RefreshCw,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -40,7 +39,6 @@ export function ProductsPage() {
 
   const [showFiltersMobile, setShowFiltersMobile] = useState(false);
 
-  // Sync URL query parameters when arriving from Navbar search, MegaMenu, or UpgradeFinder
   useEffect(() => {
     setFilters((prev) => ({
       ...prev,
@@ -82,7 +80,9 @@ export function ProductsPage() {
 
   const filteredProducts = useMemo(() => {
     const categoryFiltered = filters.category
-      ? products.filter((p) => p.category === filters.category)
+      ? products.filter(
+          (p) => p.category.toLowerCase() === filters.category.toLowerCase()
+        )
       : products;
     return filterAndSortProducts(categoryFiltered, filters, wishlistIds);
   }, [products, filters, wishlistIds]);
@@ -96,113 +96,106 @@ export function ProductsPage() {
     (filters.savedOnly ? 1 : 0);
 
   return (
-    <div className="bg-[#F4F6F9] pb-16">
-      {/* Page Header Band */}
-      <div className="border-b border-[#DCE2EA] bg-white">
-        <div className="mx-auto max-w-[1360px] px-5 py-10 sm:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0077C8]">
-            Hardware & Supply Catalogue
+    <div className="mx-auto max-w-[1320px] px-5 pb-20 pt-10 sm:px-8">
+      <div className="flex flex-col gap-3 border-b border-[#E2E8F0] pb-8 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
+            {filters.category
+              ? formatCategoryLabel(filters.category)
+              : 'All products'}
+          </h1>
+          <p className="mt-2 text-[15px] text-[#475569]">
+            Active listings from the DigiTech catalogue. Filter by category,
+            price, or rating.
           </p>
-          <div className="mt-2 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#111827] sm:text-4xl">
-                {filters.category
-                  ? formatCategoryLabel(filters.category)
-                  : 'All Products'}
-              </h1>
-              <p className="mt-1.5 text-sm text-[#4B5563]">
-                Filter by category, budget, and customer rating. Powered live by Fake Store API.
-              </p>
-            </div>
-            <p className="font-mono text-sm font-semibold text-[#0077C8]">
-              {loading
-                ? 'Loading catalogue...'
-                : `${filteredProducts.length} of ${products.length} items`}
-            </p>
-          </div>
         </div>
+        <p className="text-sm font-medium tabular-nums text-[#475569]">
+          {loading
+            ? 'Loading catalogue...'
+            : `${filteredProducts.length} of ${products.length} items`}
+        </p>
       </div>
 
-      {/* Main Content */}
-      <div className="mx-auto mt-8 grid max-w-[1360px] grid-cols-1 gap-8 px-5 sm:px-8 lg:grid-cols-12">
-        {/* Sidebar Filters */}
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
         <aside className="lg:col-span-3">
-          <div className="mb-3 flex items-center justify-between lg:hidden">
+          <div className="mb-4 flex items-center justify-between lg:hidden">
             <Button
               variant="secondary"
               onClick={() => setShowFiltersMobile((prev) => !prev)}
             >
-              <SlidersHorizontal className="h-4 w-4" />
-              <span>Filters {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}</span>
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+              <span>
+                Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+              </span>
             </Button>
             {activeFilterCount > 0 && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="text-xs font-semibold text-[#0077C8]"
+                className="text-sm font-medium text-[#0070B8]"
               >
-                Reset all
+                Reset filters
               </button>
             )}
           </div>
 
           <div
-            className={`space-y-6 rounded-xl border border-[#DCE2EA] bg-white p-5 shadow-sm lg:block ${
+            className={`space-y-7 lg:block ${
               showFiltersMobile ? 'block' : 'hidden'
             }`}
           >
-            <div className="flex items-center justify-between border-b border-[#EAEEF3] pb-3">
-              <h2 className="font-display text-sm font-bold text-[#111827]">
-                Filter Results
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-base font-bold text-[#0F172A]">
+                Filters
               </h2>
               {activeFilterCount > 0 && (
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0077C8] hover:text-[#005FA3] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#0070B8] hover:text-[#005A94] cursor-pointer"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Reset</span>
                 </button>
               )}
             </div>
 
-            {/* Category */}
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#6B7280]">
-                Category
-              </h3>
-              <div className="mt-2.5 flex flex-col gap-1">
+            <div className="border-t border-[#E2E8F0] pt-5">
+              <h3 className="text-sm font-semibold text-[#0F172A]">Category</h3>
+              <div className="mt-3 flex flex-col gap-1">
                 <button
                   type="button"
                   onClick={() => updateFilter('category', '')}
-                  className={`flex items-center justify-between rounded-md px-3 py-2 text-left text-sm font-medium transition-colors cursor-pointer ${
+                  className={`flex items-center justify-between rounded-md px-2.5 py-2 text-left text-sm transition-colors cursor-pointer ${
                     filters.category === ''
-                      ? 'bg-[#EBF5FC] text-[#0077C8] font-semibold'
-                      : 'text-[#374151] hover:bg-[#F4F6F9]'
+                      ? 'bg-[#EEF6FC] font-medium text-[#0070B8]'
+                      : 'text-[#334155] hover:bg-[#F5F7FA]'
                   }`}
                 >
-                  <span>All Categories</span>
-                  <span className="font-mono text-xs text-[#6B7280]">
+                  <span>All categories</span>
+                  <span className="tabular-nums text-[#64748B]">
                     {products.length}
                   </span>
                 </button>
                 {categories.map((cat) => {
-                  const count = products.filter((p) => p.category === cat).length;
-                  const active = filters.category === cat;
+                  const count = products.filter(
+                    (p) => p.category.toLowerCase() === cat.toLowerCase()
+                  ).length;
+                  const active =
+                    filters.category.toLowerCase() === cat.toLowerCase();
                   return (
                     <button
                       key={cat}
                       type="button"
                       onClick={() => updateFilter('category', cat)}
-                      className={`flex items-center justify-between rounded-md px-3 py-2 text-left text-sm font-medium transition-colors cursor-pointer ${
+                      className={`flex items-center justify-between rounded-md px-2.5 py-2 text-left text-sm transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#EBF5FC] text-[#0077C8] font-semibold'
-                          : 'text-[#374151] hover:bg-[#F4F6F9]'
+                          ? 'bg-[#EEF6FC] font-medium text-[#0070B8]'
+                          : 'text-[#334155] hover:bg-[#F5F7FA]'
                       }`}
                     >
                       <span>{formatCategoryLabel(cat)}</span>
-                      <span className="font-mono text-xs text-[#6B7280]">
+                      <span className="tabular-nums text-[#64748B]">
                         {count}
                       </span>
                     </button>
@@ -211,16 +204,15 @@ export function ProductsPage() {
               </div>
             </div>
 
-            {/* Price Presets */}
-            <div className="border-t border-[#EAEEF3] pt-5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#6B7280]">
-                Price Range
-              </h3>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
+            <div className="border-t border-[#E2E8F0] pt-5">
+              <h3 className="text-sm font-semibold text-[#0F172A]">Price range</h3>
+              <div className="mt-3 flex flex-wrap gap-1.5">
                 {PRICE_PRESETS.map((preset) => {
                   const active =
-                    filters.minPrice === (preset.min !== null ? String(preset.min) : '') &&
-                    filters.maxPrice === (preset.max !== null ? String(preset.max) : '');
+                    filters.minPrice ===
+                      (preset.min !== null ? String(preset.min) : '') &&
+                    filters.maxPrice ===
+                      (preset.max !== null ? String(preset.max) : '');
                   return (
                     <button
                       key={preset.id}
@@ -232,10 +224,10 @@ export function ProductsPage() {
                           maxPrice: preset.max !== null ? String(preset.max) : '',
                         }))
                       }
-                      className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                         active
-                          ? 'border-[#0077C8] bg-[#0077C8] text-white'
-                          : 'border-[#DCE2EA] bg-white text-[#4B5563] hover:border-[#0077C8] hover:text-[#0077C8]'
+                          ? 'border-[#0070B8] bg-[#0070B8] text-white'
+                          : 'border-[#CBD5E1] bg-white text-[#334155] hover:border-[#0070B8] hover:text-[#0070B8]'
                       }`}
                     >
                       {preset.label}
@@ -248,34 +240,35 @@ export function ProductsPage() {
                   type="number"
                   min={0}
                   placeholder="Min $"
+                  aria-label="Minimum price"
                   value={filters.minPrice}
                   onChange={(e) => updateFilter('minPrice', e.target.value)}
-                  className="h-9 rounded-md border border-[#C3CCD8] bg-white px-2.5 font-mono text-xs text-[#111827] focus:border-[#0077C8] focus:outline-none"
+                  className="h-9 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm tabular-nums text-[#0F172A] focus:border-[#0070B8] focus:outline-none"
                 />
                 <input
                   type="number"
                   min={0}
                   placeholder="Max $"
+                  aria-label="Maximum price"
                   value={filters.maxPrice}
                   onChange={(e) => updateFilter('maxPrice', e.target.value)}
-                  className="h-9 rounded-md border border-[#C3CCD8] bg-white px-2.5 font-mono text-xs text-[#111827] focus:border-[#0077C8] focus:outline-none"
+                  className="h-9 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm tabular-nums text-[#0F172A] focus:border-[#0070B8] focus:outline-none"
                 />
               </div>
             </div>
 
-            {/* Rating */}
-            <div className="border-t border-[#EAEEF3] pt-5">
+            <div className="border-t border-[#E2E8F0] pt-5">
               <label
                 htmlFor="filter-rating"
-                className="text-xs font-bold uppercase tracking-wider text-[#6B7280]"
+                className="text-sm font-semibold text-[#0F172A]"
               >
-                Minimum Rating
+                Minimum rating
               </label>
               <select
                 id="filter-rating"
                 value={filters.minRating}
                 onChange={(e) => updateFilter('minRating', Number(e.target.value))}
-                className="mt-2 h-10 w-full rounded-md border border-[#C3CCD8] bg-white px-3 text-sm text-[#111827] focus:border-[#0077C8] focus:outline-none"
+                className="mt-2 h-10 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:border-[#0070B8] focus:outline-none"
               >
                 {RATING_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -285,55 +278,59 @@ export function ProductsPage() {
               </select>
             </div>
 
-            {/* Saved only toggle */}
-            <div className="border-t border-[#EAEEF3] pt-5">
+            <div className="border-t border-[#E2E8F0] pt-5">
               <button
                 type="button"
                 onClick={() => updateFilter('savedOnly', !filters.savedOnly)}
-                className={`flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors cursor-pointer ${
+                className={`flex w-full items-center justify-between rounded-md border px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
                   filters.savedOnly
-                    ? 'border-[#0077C8] bg-[#EBF5FC] text-[#0077C8]'
-                    : 'border-[#DCE2EA] bg-white text-[#374151] hover:border-[#0077C8]'
+                    ? 'border-[#0070B8] bg-[#EEF6FC] text-[#0070B8]'
+                    : 'border-[#CBD5E1] bg-white text-[#334155] hover:border-[#0070B8]'
                 }`}
               >
                 <span className="inline-flex items-center gap-2">
-                  <Bookmark className="h-4 w-4" />
-                  <span>Saved Items Only</span>
+                  <Bookmark className="h-4 w-4" aria-hidden="true" />
+                  <span>Saved items only</span>
                 </span>
-                <span className="font-mono text-xs">{wishlistIds.length}</span>
+                <span className="tabular-nums">{wishlistIds.length}</span>
               </button>
             </div>
           </div>
         </aside>
 
-        {/* Product Grid Area */}
         <div className="lg:col-span-9">
-          {/* Toolbar: Search + Sort */}
-          <div className="mb-6 flex flex-col gap-3 rounded-xl border border-[#DCE2EA] bg-white p-4 shadow-sm sm:flex-row sm:items-center">
+          <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+                aria-hidden="true"
+              />
               <input
                 type="search"
                 value={filters.search}
                 onChange={(e) => updateFilter('search', e.target.value)}
-                placeholder="Search products by title..."
-                className="h-10 w-full rounded-md border border-[#DCE2EA] bg-[#F4F6F9] pl-9 pr-8 text-sm text-[#111827] placeholder:text-[#6B7280] focus:border-[#0077C8] focus:bg-white focus:outline-none"
+                placeholder="Search products by title or SKU"
+                aria-label="Search products by title or SKU"
+                className="h-10 w-full rounded-md border border-[#CBD5E1] bg-white pl-9 pr-8 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0070B8] focus:outline-none"
               />
               {filters.search && (
                 <button
                   type="button"
                   onClick={() => updateFilter('search', '')}
                   aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#111827] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] cursor-pointer"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <label htmlFor="sort-select" className="text-xs font-semibold text-[#4B5563]">
-                Sort:
+              <label
+                htmlFor="sort-select"
+                className="text-sm font-medium text-[#475569]"
+              >
+                Sort
               </label>
               <select
                 id="sort-select"
@@ -341,7 +338,7 @@ export function ProductsPage() {
                 onChange={(e) =>
                   updateFilter('sortBy', e.target.value as SortOption)
                 }
-                className="h-10 rounded-md border border-[#C3CCD8] bg-white px-3 text-sm font-medium text-[#111827] focus:border-[#0077C8] focus:outline-none"
+                className="h-10 rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:border-[#0070B8] focus:outline-none"
               >
                 {SORT_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -355,28 +352,29 @@ export function ProductsPage() {
           {loading ? (
             <ProductGridSkeleton count={6} />
           ) : error ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-[#DCE2EA] bg-white px-6 py-16 text-center">
-              <AlertCircle className="h-8 w-8 text-[#0077C8]" />
-              <h2 className="mt-4 font-display text-lg font-bold text-[#111827]">
-                Unable to load catalogue
+            <div className="py-16 text-center">
+              <AlertCircle
+                className="mx-auto h-7 w-7 text-[#0070B8]"
+                aria-hidden="true"
+              />
+              <h2 className="mt-3 font-display text-lg font-bold text-[#0F172A]">
+                Could not load catalogue
               </h2>
-              <p className="mt-2 max-w-md text-sm text-[#4B5563]">{error}</p>
-              <Button onClick={() => void reload()} className="mt-6">
-                <RefreshCw className="h-4 w-4" />
-                <span>Retry</span>
+              <p className="mt-1.5 text-sm text-[#475569]">{error}</p>
+              <Button onClick={() => void reload()} className="mt-5">
+                Retry catalogue load
               </Button>
             </div>
           ) : filteredProducts.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-[#DCE2EA] bg-white px-6 py-16 text-center">
-              <Search className="h-8 w-8 text-[#6B7280]" />
-              <h2 className="mt-4 font-display text-lg font-bold text-[#111827]">
-                No matching products
+            <div className="py-16 text-center">
+              <h2 className="font-display text-lg font-bold text-[#0F172A]">
+                No matching items
               </h2>
-              <p className="mt-2 max-w-md text-sm text-[#4B5563]">
-                Try broadening your search, removing a price cap, or resetting filters.
+              <p className="mt-1.5 text-sm text-[#475569]">
+                Broaden your search or clear one of the active filters.
               </p>
-              <Button onClick={resetFilters} className="mt-6">
-                Reset All Filters
+              <Button onClick={resetFilters} className="mt-5">
+                Reset filters
               </Button>
             </div>
           ) : (

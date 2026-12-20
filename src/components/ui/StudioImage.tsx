@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Package } from 'lucide-react';
+import { getOptimizedImageUrl } from '../../utils/storeUtils';
 
 interface StudioImageProps {
   src: string;
   alt: string;
+  width?: 400 | 800 | 1200;
   className?: string;
   imgClassName?: string;
   priority?: boolean;
@@ -12,13 +14,15 @@ interface StudioImageProps {
 export function StudioImage({
   src,
   alt,
+  width,
   className = '',
   imgClassName = '',
   priority = false,
 }: StudioImageProps) {
   const [failed, setFailed] = useState(false);
+  const optimizedSrc = getOptimizedImageUrl(src, width);
 
-  if (failed || !src) {
+  if (failed || !optimizedSrc) {
     return (
       <div
         className={`flex flex-col items-center justify-center gap-2 bg-[#F4F6F9] text-[#6B7280] ${className}`}
@@ -36,7 +40,7 @@ export function StudioImage({
       className={`studio-well flex items-center justify-center overflow-hidden ${className}`}
     >
       <img
-        src={src}
+        src={optimizedSrc}
         alt={alt}
         referrerPolicy="no-referrer"
         loading={priority ? 'eager' : 'lazy'}

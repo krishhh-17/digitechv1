@@ -1,22 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  CheckCircle2,
-  Minus,
-  Plus,
-  ShoppingCart,
-  Trash2,
-} from 'lucide-react';
+import { AlertCircle, CheckCircle2, Minus, Plus, Trash2 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { submitEnquiry } from '../services/enquiryService';
 import type { EnquirySubmission, EnquiryType } from '../types/store';
 import {
   formatCategoryLabel,
   formatCurrency,
   formatSkuCode,
-  generateReferenceId,
 } from '../utils/storeUtils';
 import { StudioImage } from '../components/ui/StudioImage';
-import { Badge } from '../components/ui/Badge';
 import { Button, ButtonLink } from '../components/ui/Button';
 
 const ENQUIRY_TYPES: EnquiryType[] = [
@@ -58,14 +51,20 @@ export function EnquiryPage() {
   } = useStore();
 
   const [form, setForm] = useState<FormValues>(INITIAL_FORM);
-  const [formErrors, setFormErrors] = useState<Partial<Record<keyof FormValues, string>>>({});
-  const [lastSubmitted, setLastSubmitted] = useState<EnquirySubmission | null>(null);
+  const [formErrors, setFormErrors] = useState<
+    Partial<Record<keyof FormValues, string>>
+  >({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [lastSubmitted, setLastSubmitted] = useState<EnquirySubmission | null>(
+    null
+  );
 
   const validate = (): boolean => {
     const errors: Partial<Record<keyof FormValues, string>> = {};
-    if (!form.fullName.trim()) errors.fullName = 'Please enter your full name.';
+    if (!form.fullName.trim()) errors.fullName = 'Enter your full name.';
     if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      errors.email = 'Please enter a valid email address.';
+      errors.email = 'Enter a valid email address.';
     }
     if (
       cart.length === 0 &&
@@ -73,120 +72,192 @@ export function EnquiryPage() {
         form.requestType === 'Bulk Order Enquiry')
     ) {
       errors.notes =
-        'Your enquiry basket is empty. Add products or choose Technical Support.';
+        'Add at least one item to your cart, or choose Technical Support / Installation Consultation.';
     }
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     if (!validate()) return;
 
-    const submission: EnquirySubmission = {
-      referenceId: generateReferenceId(),
-      submittedAt: new Date().toISOString(),
-      fullName: form.fullName.trim(),
-      companyName: form.companyName.trim(),
-      email: form.email.trim(),
-      phone: form.phone.trim(),
-      requestType: form.requestType,
-      notes: form.notes.trim(),
-      items: cart.map((item) => ({ ...item })),
-      totalAmount: cartSubtotal,
-    };
+    setSubmitting(true);
+    try {
+      const response = await submitEnquiry({
+        fullName: form.fullName.trim(),
+        companyName: form.companyName.trim() || undefined,
+        email: form.email.trim(),
+        phone: form.phone.trim() || undefined,
+        requestType: form.requestType,
+        notes: form.notes.trim() || undefined,
+        items: cart.map((item) => ({
+          productId: item.product._id ?? item.product.id,
+          quantity: item.quantity,
+        })),
+      });
 
-    saveEnquiry(submission);
-    setLastSubmitted(submission);
-    clearCart();
-    setForm(INITIAL_FORM);
-    pushToast(`Enquiry saved (${submission.referenceId})`, 'accent');
+      const serverEnquiry = response.enquiry;
+      const submission: EnquirySubmission = {
+        referenceId: serverEnquiry.referenceId,
+        submittedAt: serverEnquiry.createdAt || new Date().toISOString(),
+        fullName: form.fullName.trim(),
+        companyName: form.companyName.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        requestType: form.requestType,
+        notes: form.notes.trim(),
+        items: cart.map((item) => ({ ...item })),
+        totalAmount: serverEnquiry.totalAmount,
+        status: serverEnquiry.status,
+      };
+
+      saveEnquiry(submission);
+      setLastSubmitted(submission);
+      clearCart();
+      setForm(INITIAL_FORM);
+      pushToast(`Submitted enquiry ${submission.referenceId}`, 'accent');
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Unable to submit your enquiry right now. Your cart items have been kept.';
+      setSubmitError(message);
+      pushToast('Enquiry submission failed', 'error');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className="bg-[#F4F6F9] pb-16">
-      <div className="border-b border-[#DCE2EA] bg-white">
-        <div className="mx-auto max-w-[1360px] px-5 py-10 sm:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0077C8]">
-            B2B Procurement Workflow
-          </p>
-          <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#111827] sm:text-4xl">
-            Quotation & Enquiry
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#4B5563]">
-            Adjust bulk quantities from your cart and submit a local demonstration
-            enquiry to receive an instant reference ID.
-          </p>
-        </div>
+    <div className="mx-auto max-w-[1320px] px-5 py-10 sm:px-8">
+      <div className="border-b border-[#E2E8F0] pb-8">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
+          Request a quotation or consultation
+        </h1>
+        <p className="mt-2 max-w-2xl text-[15px] text-[#475569]">
+          Submit your selected items and contact details directly to the
+          DigiTech team. Unit prices and totals are verified on the server and
+          assigned a tracking reference ID.
+        </p>
       </div>
 
-      <div className="mx-auto mt-8 grid max-w-[1360px] grid-cols-1 gap-8 px-5 sm:px-8 lg:grid-cols-12">
-        {/* Form Column */}
+      <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-7">
           {lastSubmitted && (
-            <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-                <div>
-                  <h2 className="font-display text-base font-bold text-emerald-900">
-                    Enquiry Recorded Locally
-                  </h2>
-                  <p className="mt-1 text-sm text-emerald-800">
-                    Reference ID:{' '}
-                    <span className="font-mono font-bold">
-                      {lastSubmitted.referenceId}
-                    </span>
-                  </p>
-                </div>
+            <div
+              role="status"
+              className="mb-8 flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-5 text-emerald-900"
+            >
+              <CheckCircle2
+                className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700"
+                aria-hidden="true"
+              />
+              <div>
+                <h2 className="font-display text-base font-bold">
+                  Enquiry submitted
+                </h2>
+                <p className="mt-1 text-sm">
+                  Reference ID:{' '}
+                  <strong className="tabular-nums">
+                    {lastSubmitted.referenceId}
+                  </strong>{' '}
+                  · Verified total:{' '}
+                  <strong className="tabular-nums">
+                    {formatCurrency(lastSubmitted.totalAmount)}
+                  </strong>
+                </p>
+                <p className="mt-1 text-xs text-emerald-800">
+                  Keep this reference ID when following up with our team.
+                </p>
               </div>
             </div>
           )}
 
-          <form
-            onSubmit={handleSubmit}
-            className="space-y-5 rounded-xl border border-[#DCE2EA] bg-white p-6 shadow-sm sm:p-8"
-          >
-            <h2 className="font-display text-lg font-bold text-[#111827]">
-              Contact & Request Details
+          {submitError && (
+            <div
+              role="alert"
+              className="mb-8 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-5 text-red-900"
+            >
+              <AlertCircle
+                className="mt-0.5 h-5 w-5 shrink-0 text-red-600"
+                aria-hidden="true"
+              />
+              <div>
+                <h2 className="font-display text-base font-bold">
+                  Could not submit enquiry
+                </h2>
+                <p className="mt-1 text-sm">{submitError}</p>
+                <p className="mt-1 text-xs text-red-800">
+                  Your cart and form details are still here. Check your details
+                  and try again.
+                </p>
+              </div>
+            </div>
+          )}
+
+          <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
+            <h2 className="font-display text-lg font-bold text-[#0F172A]">
+              Contact details
             </h2>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#374151]">
-                  Full Name *
+                <label
+                  htmlFor="enq-name"
+                  className="mb-1.5 block text-sm font-medium text-[#334155]"
+                >
+                  Full name *
                 </label>
                 <input
+                  id="enq-name"
                   type="text"
+                  disabled={submitting}
                   value={form.fullName}
                   onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                  className="h-10 w-full rounded-md border border-[#C3CCD8] px-3 text-sm text-[#111827] focus:border-[#0077C8] focus:outline-none"
+                  className="h-10 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:border-[#0070B8] focus:outline-none disabled:bg-[#F5F7FA]"
                 />
                 {formErrors.fullName && (
-                  <p className="mt-1 text-xs text-red-600">{formErrors.fullName}</p>
+                  <p className="mt-1 text-xs text-red-600">
+                    {formErrors.fullName}
+                  </p>
                 )}
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#374151]">
-                  Company Name
+                <label
+                  htmlFor="enq-company"
+                  className="mb-1.5 block text-sm font-medium text-[#334155]"
+                >
+                  Company
                 </label>
                 <input
+                  id="enq-company"
                   type="text"
+                  disabled={submitting}
                   value={form.companyName}
-                  onChange={(e) => setForm({ ...form, companyName: e.target.value })}
-                  className="h-10 w-full rounded-md border border-[#C3CCD8] px-3 text-sm text-[#111827] focus:border-[#0077C8] focus:outline-none"
+                  onChange={(e) =>
+                    setForm({ ...form, companyName: e.target.value })
+                  }
+                  className="h-10 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:border-[#0070B8] focus:outline-none disabled:bg-[#F5F7FA]"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#374151]">
-                  Email Address *
+                <label
+                  htmlFor="enq-email"
+                  className="mb-1.5 block text-sm font-medium text-[#334155]"
+                >
+                  Email *
                 </label>
                 <input
+                  id="enq-email"
                   type="email"
+                  disabled={submitting}
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="h-10 w-full rounded-md border border-[#C3CCD8] px-3 text-sm text-[#111827] focus:border-[#0077C8] focus:outline-none"
+                  className="h-10 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:border-[#0070B8] focus:outline-none disabled:bg-[#F5F7FA]"
                 />
                 {formErrors.email && (
                   <p className="mt-1 text-xs text-red-600">{formErrors.email}</p>
@@ -194,28 +265,38 @@ export function EnquiryPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#374151]">
-                  Phone Number
+                <label
+                  htmlFor="enq-phone"
+                  className="mb-1.5 block text-sm font-medium text-[#334155]"
+                >
+                  Phone
                 </label>
                 <input
+                  id="enq-phone"
                   type="tel"
+                  disabled={submitting}
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className="h-10 w-full rounded-md border border-[#C3CCD8] px-3 text-sm text-[#111827] focus:border-[#0077C8] focus:outline-none"
+                  className="h-10 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:border-[#0070B8] focus:outline-none disabled:bg-[#F5F7FA]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[#374151]">
-                Request Type
+              <label
+                htmlFor="enq-type"
+                className="mb-1.5 block text-sm font-medium text-[#334155]"
+              >
+                Request type
               </label>
               <select
+                id="enq-type"
+                disabled={submitting}
                 value={form.requestType}
                 onChange={(e) =>
                   setForm({ ...form, requestType: e.target.value as EnquiryType })
                 }
-                className="h-10 w-full rounded-md border border-[#C3CCD8] bg-white px-3 text-sm text-[#111827] focus:border-[#0077C8] focus:outline-none"
+                className="h-10 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:border-[#0070B8] focus:outline-none disabled:bg-[#F5F7FA]"
               >
                 {ENQUIRY_TYPES.map((type) => (
                   <option key={type} value={type}>
@@ -226,96 +307,106 @@ export function EnquiryPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[#374151]">
-                Project Notes / Requirements
+              <label
+                htmlFor="enq-notes"
+                className="mb-1.5 block text-sm font-medium text-[#334155]"
+              >
+                Notes
               </label>
               <textarea
+                id="enq-notes"
                 rows={4}
+                disabled={submitting}
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                placeholder="Share delivery timelines, compatibility questions, or quantity targets..."
-                className="w-full rounded-md border border-[#C3CCD8] p-3 text-sm text-[#111827] focus:border-[#0077C8] focus:outline-none"
+                placeholder="Quantity targets, delivery timing, or technical questions"
+                className="w-full rounded-md border border-[#CBD5E1] bg-white p-3 text-sm text-[#0F172A] focus:border-[#0070B8] focus:outline-none disabled:bg-[#F5F7FA]"
               />
               {formErrors.notes && (
                 <p className="mt-1 text-xs text-red-600">{formErrors.notes}</p>
               )}
             </div>
 
-            <Button type="submit" size="lg" className="w-full">
-              Submit Demo Enquiry
+            <Button type="submit" size="lg" disabled={submitting}>
+              {submitting ? 'Submitting enquiry…' : 'Submit enquiry'}
             </Button>
           </form>
         </div>
 
-        {/* Basket & History Column */}
-        <div className="space-y-6 lg:col-span-5">
-          <div className="rounded-xl border border-[#DCE2EA] bg-white p-6 shadow-sm">
-            <h2 className="font-display text-lg font-bold text-[#111827]">
-              Quotation Basket
+        <div className="space-y-10 lg:col-span-5">
+          <div className="border-t border-[#E2E8F0] pt-6 lg:border-t-0 lg:pt-0">
+            <h2 className="font-display text-lg font-bold text-[#0F172A]">
+              Selected items
             </h2>
 
             {cart.length === 0 ? (
-              <div className="py-10 text-center">
-                <ShoppingCart className="mx-auto h-8 w-8 text-[#9CA3AF]" />
-                <p className="mt-3 text-sm text-[#4B5563]">
-                  Your basket is empty.
-                </p>
+              <div className="mt-4 rounded-lg bg-[#F5F7FA] px-5 py-10 text-center">
+                <p className="text-sm text-[#475569]">Your cart is empty.</p>
                 <div className="mt-4">
                   <ButtonLink to="/products" variant="secondary" size="sm">
-                    Browse Products
+                    Browse catalogue
                   </ButtonLink>
                 </div>
               </div>
             ) : (
               <div className="mt-4">
-                <ul className="divide-y divide-[#EAEEF3]">
+                <ul className="divide-y divide-[#E2E8F0]">
                   {cart.map(({ product, quantity }) => (
                     <li key={product.id} className="flex gap-3 py-4">
                       <StudioImage
                         src={product.image}
                         alt={product.title}
-                        className="h-16 w-16 shrink-0 rounded-lg border border-[#DCE2EA] p-2"
+                        width={400}
+                        className="h-16 w-16 shrink-0 rounded-md p-2"
                       />
                       <div className="min-w-0 flex-1">
                         <Link
                           to={`/products/${product.id}`}
-                          className="line-clamp-1 text-sm font-semibold text-[#111827] hover:text-[#0077C8]"
+                          className="line-clamp-1 text-sm font-semibold text-[#0F172A] hover:text-[#0070B8]"
                         >
                           {product.title}
                         </Link>
-                        <p className="text-xs text-[#6B7280]">
-                          {formatCategoryLabel(product.category)} · {formatSkuCode(product.id)}
+                        <p className="text-xs text-[#64748B]">
+                          {formatCategoryLabel(product.category)} ·{' '}
+                          {product.sku ?? formatSkuCode(product.id)}
                         </p>
                         <div className="mt-2 flex items-center justify-between">
-                          <div className="inline-flex items-center rounded border border-[#C3CCD8]">
+                          <div className="inline-flex items-center rounded border border-[#CBD5E1]">
                             <button
                               type="button"
-                              onClick={() => updateQuantity(product.id, quantity - 1)}
-                              className="px-2 py-1 text-[#374151] hover:bg-[#F4F6F9] cursor-pointer"
+                              aria-label={`Decrease quantity of ${product.title}`}
+                              onClick={() =>
+                                updateQuantity(product.id, quantity - 1)
+                              }
+                              className="px-2 py-1 text-[#334155] hover:bg-[#F5F7FA] cursor-pointer"
                             >
-                              <Minus className="h-3 w-3" />
+                              <Minus className="h-3 w-3" aria-hidden="true" />
                             </button>
-                            <span className="px-2 font-mono text-xs font-semibold">
+                            <span className="px-2 text-xs font-semibold tabular-nums">
                               {quantity}
                             </span>
                             <button
                               type="button"
-                              onClick={() => updateQuantity(product.id, quantity + 1)}
-                              className="px-2 py-1 text-[#374151] hover:bg-[#F4F6F9] cursor-pointer"
+                              aria-label={`Increase quantity of ${product.title}`}
+                              onClick={() =>
+                                updateQuantity(product.id, quantity + 1)
+                              }
+                              className="px-2 py-1 text-[#334155] hover:bg-[#F5F7FA] cursor-pointer"
                             >
-                              <Plus className="h-3 w-3" />
+                              <Plus className="h-3 w-3" aria-hidden="true" />
                             </button>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-bold text-[#111827]">
+                            <span className="text-xs font-semibold tabular-nums text-[#0F172A]">
                               {formatCurrency(product.price * quantity)}
                             </span>
                             <button
                               type="button"
+                              aria-label={`Remove ${product.title}`}
                               onClick={() => removeFromCart(product.id)}
-                              className="text-[#6B7280] hover:text-red-600 cursor-pointer"
+                              className="text-[#64748B] hover:text-red-600 cursor-pointer"
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
                           </div>
                         </div>
@@ -324,44 +415,48 @@ export function EnquiryPage() {
                   ))}
                 </ul>
 
-                <div className="mt-4 flex items-center justify-between border-t border-[#DCE2EA] pt-4 text-base font-bold">
-                  <span>Estimated Total</span>
-                  <span className="font-mono text-[#0077C8]">
+                <div className="mt-4 flex items-center justify-between border-t border-[#E2E8F0] pt-4 text-base font-semibold text-[#0F172A]">
+                  <span>Estimated subtotal</span>
+                  <span className="tabular-nums">
                     {formatCurrency(cartSubtotal)}
                   </span>
                 </div>
+                <p className="mt-1 text-xs text-[#64748B]">
+                  Totals are recalculated on the server from live catalogue
+                  prices upon submission.
+                </p>
               </div>
             )}
           </div>
 
           {enquiries.length > 0 && (
-            <div className="rounded-xl border border-[#DCE2EA] bg-white p-6 shadow-sm">
+            <div className="border-t border-[#E2E8F0] pt-6">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-base font-bold text-[#111827]">
-                  Saved Enquiries ({enquiries.length})
+                <h2 className="font-display text-base font-bold text-[#0F172A]">
+                  Recent enquiries ({enquiries.length})
                 </h2>
                 <button
                   type="button"
                   onClick={clearEnquiries}
-                  className="text-xs font-semibold text-[#6B7280] hover:text-red-600 cursor-pointer"
+                  className="text-xs font-medium text-[#64748B] hover:text-red-600 cursor-pointer"
                 >
-                  Clear History
+                  Clear history
                 </button>
               </div>
-              <ul className="mt-4 space-y-3">
+              <ul className="mt-4 divide-y divide-[#E2E8F0]">
                 {enquiries.slice(0, 5).map((enq) => (
-                  <li
-                    key={enq.referenceId}
-                    className="rounded-lg border border-[#EAEEF3] bg-[#F4F6F9] p-3 text-xs"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono font-bold text-[#0077C8]">
+                  <li key={enq.referenceId} className="py-3 text-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold tabular-nums text-[#0070B8]">
                         {enq.referenceId}
                       </span>
-                      <Badge tone="neutral">{enq.requestType}</Badge>
+                      <span className="text-xs text-[#64748B]">
+                        {enq.requestType}
+                      </span>
                     </div>
-                    <p className="mt-1 font-medium text-[#111827]">
+                    <p className="mt-0.5 text-xs text-[#475569]">
                       {enq.fullName} · {formatCurrency(enq.totalAmount)}
+                      {enq.status ? ` · ${enq.status}` : ''}
                     </p>
                   </li>
                 ))}

@@ -1,70 +1,59 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Layers, Wrench } from 'lucide-react';
-import { SectionHeading } from '../ui/SectionHeading';
-
-const GUIDES = [
-  {
-    icon: Layers,
-    category: 'Architecture',
-    title: 'How our modular storefront is organized',
-    summary:
-      'Explore the structured folders for layout, homepage bands, product cards, hooks, and data configs.',
-    to: '/about',
-  },
-  {
-    icon: Wrench,
-    category: 'Installation',
-    title: 'Upgrading & compatibility best practices',
-    summary:
-      'Learn how to match categories, compare API fields, and prepare hardware supply lists safely.',
-    to: '/about',
-  },
-  {
-    icon: BookOpen,
-    category: 'Procurement',
-    title: 'Preparing a bulk quotation enquiry',
-    summary:
-      'Step-by-step guide to adding items, setting quantities, and saving reference summaries locally.',
-    to: '/enquiry',
-  },
-];
 
 export function ResourcesSection() {
   return (
-    <section className="mx-auto max-w-[1360px] px-5 pt-16 sm:px-8">
-      <SectionHeading
-        eyebrow="Guides & Support"
-        title="Learn & Upgrade Smarter"
-        description="Helpful resources modeled after Crucial's educational support hub."
-        actionLabel="Visit Support Center"
-        actionTo="/about"
-      />
-
-      <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-        {GUIDES.map(({ icon: Icon, category, title, summary, to }) => (
-          <Link
-            key={title}
-            to={to}
-            className="group flex flex-col rounded-xl border border-[#DCE2EA] bg-white p-6 transition-all duration-150 hover:border-[#0077C8] hover:shadow-md"
+    <section
+      aria-labelledby="scope-heading"
+      className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8"
+    >
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <h2
+            id="scope-heading"
+            className="font-display text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EBF5FC] text-[#0077C8]">
-              <Icon className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <p className="mt-4 text-xs font-bold uppercase tracking-wider text-[#0077C8]">
-              {category}
-            </p>
-            <h3 className="mt-1.5 font-display text-lg font-bold leading-snug text-[#111827] group-hover:text-[#0077C8]">
-              {title}
+            Catalogue and enquiry scope
+          </h2>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#475569]">
+            Products, categories, and quotation requests are backed by the
+            DigiTech API and MongoDB. Shopping cart, comparison picks, and saved
+            items remain stored in your browser.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-7">
+          <div className="border-t border-[#E2E8F0] pt-5">
+            <h3 className="font-display text-base font-bold text-[#0F172A]">
+              Platform architecture
             </h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-[#4B5563]">
-              {summary}
+            <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+              Review how the storefront, API client, and protected admin portal
+              work together.
             </p>
-            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0077C8]">
-              <span>Read guide</span>
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </span>
-          </Link>
-        ))}
+            <Link
+              to="/about"
+              className="mt-4 inline-block text-sm font-medium text-[#0070B8] underline underline-offset-4 hover:text-[#005A94]"
+            >
+              Read about page
+            </Link>
+          </div>
+
+          <div className="border-t border-[#E2E8F0] pt-5">
+            <h3 className="font-display text-base font-bold text-[#0F172A]">
+              Staff admin portal
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+              Authorized editors and administrators can manage products, upload
+              images, and process customer enquiries.
+            </p>
+            <Link
+              to="/admin"
+              className="mt-4 inline-block text-sm font-medium text-[#0070B8] underline underline-offset-4 hover:text-[#005A94]"
+            >
+              Open admin panel
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   );

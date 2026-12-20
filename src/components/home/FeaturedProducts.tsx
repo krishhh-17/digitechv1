@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertCircle, RefreshCw } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import type { Product } from '../../types/store';
 import { ProductCard } from '../product/ProductCard';
 import { ProductGridSkeleton } from '../ui/Skeletons';
@@ -9,9 +9,9 @@ import { Button } from '../ui/Button';
 type TabKey = 'top-rated' | 'electronics' | 'value';
 
 const TABS: { key: TabKey; label: string }[] = [
-  { key: 'top-rated', label: 'Top Rated' },
+  { key: 'top-rated', label: 'Highest rated' },
   { key: 'electronics', label: 'Electronics' },
-  { key: 'value', label: 'Best Value' },
+  { key: 'value', label: 'Lowest price' },
 ];
 
 interface FeaturedProductsProps {
@@ -31,9 +31,7 @@ export function FeaturedProducts({
 
   const filtered = (() => {
     if (activeTab === 'electronics') {
-      return products
-        .filter((p) => p.category === 'electronics')
-        .slice(0, 6);
+      return products.filter((p) => p.category === 'electronics').slice(0, 6);
     }
     if (activeTab === 'value') {
       return [...products].sort((a, b) => a.price - b.price).slice(0, 6);
@@ -46,23 +44,21 @@ export function FeaturedProducts({
   return (
     <section
       aria-labelledby="featured-heading"
-      className="mt-16 bg-[#F4F6F9] py-16"
+      className="border-t border-[#E2E8F0] bg-[#F5F7FA] py-20"
     >
-      <div className="mx-auto max-w-[1360px] px-5 sm:px-8">
+      <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
         <SectionHeading
           id="featured-heading"
-          eyebrow="Curated Hardware"
-          title="Popular Picks"
-          description="Explore top-reviewed selections, electronics, and best-value finds."
-          actionLabel="View full catalogue"
+          title="Catalogue picks"
+          description="Sort active listings by customer rating, electronics category, or unit price."
+          actionLabel="Open full catalogue"
           actionTo="/products"
         />
 
-        {/* Crucial-style pill tabs */}
         <div
           role="tablist"
-          aria-label="Featured product filters"
-          className="mt-6 flex flex-wrap gap-2"
+          aria-label="Catalogue filter tabs"
+          className="mt-7 flex flex-wrap gap-6 border-b border-[#CBD5E1]"
         >
           {TABS.map((tab) => {
             const active = activeTab === tab.key;
@@ -73,10 +69,10 @@ export function FeaturedProducts({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.key)}
-                className={`h-9 rounded-full px-4 text-sm font-semibold transition-colors cursor-pointer ${
+                className={`-mb-px border-b-2 pb-3 text-[15px] font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#0077C8] text-white shadow-sm'
-                    : 'bg-white text-[#4B5563] border border-[#DCE2EA] hover:border-[#0077C8] hover:text-[#0077C8]'
+                    ? 'border-[#0070B8] text-[#0F172A]'
+                    : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >
                 {tab.label}
@@ -85,23 +81,25 @@ export function FeaturedProducts({
           })}
         </div>
 
-        <div className="mt-8">
+        <div className="mt-10">
           {loading ? (
             <ProductGridSkeleton count={6} />
           ) : error ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-[#DCE2EA] bg-white px-6 py-16 text-center">
-              <AlertCircle className="h-8 w-8 text-[#0077C8]" aria-hidden="true" />
-              <h3 className="mt-4 font-display text-lg font-bold text-[#111827]">
-                Could not load featured products
+            <div className="py-16 text-center">
+              <AlertCircle
+                className="mx-auto h-7 w-7 text-[#0070B8]"
+                aria-hidden="true"
+              />
+              <h3 className="mt-3 font-display text-lg font-bold text-[#0F172A]">
+                Could not load catalogue items
               </h3>
-              <p className="mt-2 max-w-md text-sm text-[#4B5563]">{error}</p>
-              <Button onClick={onRetry} className="mt-6">
-                <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                <span>Retry</span>
+              <p className="mt-1.5 text-sm text-[#475569]">{error}</p>
+              <Button onClick={onRetry} className="mt-5">
+                Retry catalogue load
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

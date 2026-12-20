@@ -1,9 +1,17 @@
 export const ADVISOR_USE_CASES = [
   { id: 'all', label: 'All Use Cases', category: '' },
-  { id: 'workstation', label: 'Workstation / Electronics', category: 'electronics' },
+  {
+    id: 'workstation',
+    label: 'Workstation / Electronics',
+    category: 'electronics',
+  },
   { id: 'accessories', label: 'Executive & Jewelery', category: 'jewelery' },
-  { id: 'mens', label: "Men's Apparel & Gear", category: "men's clothing" },
-  { id: 'womens', label: "Women's Apparel & Gear", category: "women's clothing" },
+  { id: 'mens', label: "Men's Apparel & Gear", category: 'mens-clothing' },
+  {
+    id: 'womens',
+    label: "Women's Apparel & Gear",
+    category: 'womens-clothing',
+  },
 ];
 
 export const ADVISOR_BUDGETS = [

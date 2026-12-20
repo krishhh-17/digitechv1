@@ -1,10 +1,11 @@
 import { useProducts } from '../hooks/useProducts';
 import { HeroShowcase } from '../components/home/HeroShowcase';
 import { UpgradeFinder } from '../components/home/UpgradeFinder';
-import { TrustStrip } from '../components/home/TrustStrip';
 import { CategoryShowcase } from '../components/home/CategoryShowcase';
 import { FeaturedProducts } from '../components/home/FeaturedProducts';
-import { PromoBanners } from '../components/home/PromoBanners';
+import { SpotlightBand } from '../components/home/SpotlightBand';
+import { ComparePreview } from '../components/home/ComparePreview';
+import { EnquiryWorkflow } from '../components/home/EnquiryWorkflow';
 import { ResourcesSection } from '../components/home/ResourcesSection';
 
 export function HomePage() {
@@ -14,7 +15,6 @@ export function HomePage() {
     <div>
       <HeroShowcase products={products} />
       <UpgradeFinder />
-      <TrustStrip />
       <CategoryShowcase categories={categories} products={products} />
       <FeaturedProducts
         products={products}
@@ -22,7 +22,9 @@ export function HomePage() {
         error={error}
         onRetry={() => void reload()}
       />
-      <PromoBanners />
+      <SpotlightBand products={products} />
+      <ComparePreview products={products} />
+      <EnquiryWorkflow />
       <ResourcesSection />
     </div>
   );

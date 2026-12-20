@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import { StoreProvider } from '../context/StoreContext';
+import { AdminAuthProvider } from '../context/AdminAuthContext';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
 import { CartDrawer } from '../components/cart/CartDrawer';
@@ -15,21 +16,41 @@ function ScrollToTop() {
   return null;
 }
 
+function AppShell() {
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith('/admin');
+
+  if (isAdminRoute) {
+    return (
+      <>
+        <AppRoutes />
+        <ToastBanner />
+      </>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-white text-[#111827]">
+      <Navbar />
+      <main className="flex-1">
+        <AppRoutes />
+      </main>
+      <Footer />
+      <CartDrawer />
+      <ToastBanner />
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
-      <StoreProvider>
-        <ScrollToTop />
-        <div className="flex min-h-screen flex-col bg-white text-[#111827]">
-          <Navbar />
-          <main className="flex-1">
-            <AppRoutes />
-          </main>
-          <Footer />
-          <CartDrawer />
-          <ToastBanner />
-        </div>
-      </StoreProvider>
+      <AdminAuthProvider>
+        <StoreProvider>
+          <ScrollToTop />
+          <AppShell />
+        </StoreProvider>
+      </AdminAuthProvider>
     </BrowserRouter>
   );
 }

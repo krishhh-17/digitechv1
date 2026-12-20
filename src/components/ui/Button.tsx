@@ -6,21 +6,21 @@ type Size = 'sm' | 'md' | 'lg';
 
 const VARIANT_CLASSES: Record<Variant, string> = {
   primary:
-    'bg-[#0077C8] text-white hover:bg-[#005FA3] border border-transparent shadow-sm',
+    'bg-[#0070B8] text-white hover:bg-[#005A94] border border-transparent',
   secondary:
-    'bg-white text-[#111827] hover:bg-[#F4F6F9] border border-[#C3CCD8]',
+    'bg-white text-[#0F172A] hover:bg-[#F5F7FA] border border-[#CBD5E1]',
   ghost:
-    'bg-transparent text-[#0077C8] hover:bg-[#EBF5FC] border border-transparent',
+    'bg-transparent text-[#0070B8] hover:bg-[#EEF6FC] border border-transparent',
   'outline-light':
-    'bg-white/5 text-white hover:bg-white/15 border border-white/30 backdrop-blur-sm',
+    'bg-transparent text-white hover:bg-white/10 border border-white/35',
   dark:
-    'bg-[#0B1220] text-white hover:bg-[#162238] border border-transparent',
+    'bg-[#0F172A] text-white hover:bg-[#1E293B] border border-transparent',
 };
 
 const SIZE_CLASSES: Record<Size, string> = {
-  sm: 'h-9 px-3.5 text-xs gap-1.5',
-  md: 'h-10 px-4.5 text-sm gap-2',
-  lg: 'h-12 px-6 text-sm gap-2',
+  sm: 'h-9 px-3.5 text-sm gap-1.5',
+  md: 'h-10 px-4 text-sm gap-2',
+  lg: 'h-12 px-6 text-[15px] gap-2',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -38,7 +38,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      className={`inline-flex items-center justify-center rounded-md font-semibold transition-colors duration-150 whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0077C8] ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex items-center justify-center rounded-md font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0070B8] ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...props}
     >
       {children}
@@ -64,7 +64,7 @@ export function ButtonLink({
   return (
     <Link
       to={to}
-      className={`inline-flex items-center justify-center rounded-md font-semibold transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0077C8] ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex items-center justify-center rounded-md font-medium transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0070B8] ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
     >
       {children}
     </Link>

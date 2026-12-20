@@ -1,29 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   AlertCircle,
-  ArrowLeft,
   Bookmark,
   Check,
   GitCompareArrows,
   Minus,
   Plus,
-  ShieldCheck,
-  ShoppingCart,
   Star,
-  Truck,
 } from 'lucide-react';
-import { getProductById, getProductsByCategory } from '../services/productService';
+import { getProductDetail } from '../services/productService';
 import type { Product } from '../types/store';
 import { useStore } from '../context/StoreContext';
 import {
   formatCategoryLabel,
   formatCurrency,
   formatSkuCode,
+  getOptimizedImageUrl,
 } from '../utils/storeUtils';
 import { StudioImage } from '../components/ui/StudioImage';
 import { DetailSkeleton } from '../components/ui/Skeletons';
-import { Badge } from '../components/ui/Badge';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { ProductGrid } from '../components/product/ProductGrid';
 
@@ -37,6 +33,7 @@ export function ProductDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
+  const [selectedImageUrl, setSelectedImageUrl] = useState<string>('');
 
   useEffect(() => {
     if (!id) return;
@@ -44,24 +41,23 @@ export function ProductDetailPage() {
     setLoading(true);
     setError(null);
     setQuantity(1);
+    setSelectedImageUrl('');
 
-    getProductById(id)
-      .then(async (data) => {
+    getProductDetail(id)
+      .then((data) => {
         if (!active) return;
-        setProduct(data);
-        try {
-          const sameCat = await getProductsByCategory(data.category);
-          if (active) {
-            setRelated(sameCat.filter((p) => p.id !== data.id).slice(0, 3));
-          }
-        } catch {
-          // Related items are optional
-        }
+        setProduct(data.product);
+        setRelated(data.related ?? []);
+        const primary =
+          data.product.images?.find((img) => img.isPrimary)?.url ??
+          data.product.images?.[0]?.url ??
+          data.product.image;
+        setSelectedImageUrl(primary || data.product.image);
       })
       .catch((err) => {
         if (active) {
           setError(
-            err instanceof Error ? err.message : 'Unable to load product details.'
+            err instanceof Error ? err.message : 'Could not load product details.'
           );
         }
       })
@@ -74,9 +70,24 @@ export function ProductDetailPage() {
     };
   }, [id]);
 
+  const galleryImages = useMemo(() => {
+    if (!product) return [];
+    if (product.images && product.images.length > 0) {
+      return product.images;
+    }
+    return product.image ? [{ url: product.image, alt: product.title }] : [];
+  }, [product]);
+
+  const specEntries = useMemo(() => {
+    if (!product?.specs) return [];
+    return Object.entries(product.specs).filter(
+      ([k, v]) => k.trim() !== '' && String(v ?? '').trim() !== ''
+    );
+  }, [product]);
+
   if (loading) {
     return (
-      <div className="mx-auto max-w-[1360px] px-5 py-12 sm:px-8">
+      <div className="mx-auto max-w-[1320px] px-5 py-12 sm:px-8">
         <DetailSkeleton />
       </div>
     );
@@ -84,14 +95,16 @@ export function ProductDetailPage() {
 
   if (error || !product) {
     return (
-      <div className="mx-auto max-w-[1360px] px-5 py-20 text-center sm:px-8">
-        <AlertCircle className="mx-auto h-10 w-10 text-[#0077C8]" />
-        <h1 className="mt-4 font-display text-2xl font-bold text-[#111827]">
+      <div className="mx-auto max-w-[1320px] px-5 py-20 text-center sm:px-8">
+        <AlertCircle className="mx-auto h-8 w-8 text-[#0070B8]" aria-hidden="true" />
+        <h1 className="mt-4 font-display text-2xl font-bold text-[#0F172A]">
           Product not found
         </h1>
-        <p className="mt-2 text-sm text-[#4B5563]">{error ?? 'This item does not exist.'}</p>
+        <p className="mt-2 text-sm text-[#475569]">
+          {error ?? 'This item could not be found in the DigiTech catalogue.'}
+        </p>
         <div className="mt-6">
-          <ButtonLink to="/products">Back to Catalogue</ButtonLink>
+          <ButtonLink to="/products">Back to catalogue</ButtonLink>
         </div>
       </div>
     );
@@ -99,147 +112,193 @@ export function ProductDetailPage() {
 
   const compared = isInCompare(product.id);
   const saved = isInWishlist(product.id);
+  const activeImage = selectedImageUrl || product.image;
 
   return (
-    <div className="mx-auto max-w-[1360px] px-5 py-10 sm:px-8">
+    <div className="mx-auto max-w-[1320px] px-5 py-10 sm:px-8">
       <Link
         to="/products"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0077C8] hover:text-[#005FA3]"
+        className="text-sm font-medium text-[#0070B8] underline underline-offset-4 hover:text-[#005A94]"
       >
-        <ArrowLeft className="h-4 w-4" />
-        <span>Back to Catalogue</span>
+        Back to catalogue
       </Link>
 
-      <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-12">
+      <div className="mt-8 grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <div className="overflow-hidden rounded-2xl border border-[#DCE2EA] bg-white p-8 shadow-sm">
-            <StudioImage
-              src={product.image}
-              alt={product.title}
-              priority
-              className="aspect-square w-full rounded-xl p-6"
-            />
-          </div>
+          <StudioImage
+            src={activeImage}
+            alt={product.title}
+            width={1200}
+            priority
+            className="aspect-square w-full rounded-lg p-10 sm:p-14"
+          />
+
+          {galleryImages.length > 1 && (
+            <div className="mt-4 flex flex-wrap gap-3">
+              {galleryImages.map((img, idx) => {
+                const isSelected = img.url === activeImage;
+                return (
+                  <button
+                    key={`${img.url}-${idx}`}
+                    type="button"
+                    onClick={() => setSelectedImageUrl(img.url)}
+                    aria-label={`View image ${idx + 1} of ${product.title}`}
+                    className={`h-20 w-20 overflow-hidden rounded-md border bg-[#F5F7FA] p-2 transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'border-[#0070B8] ring-2 ring-[#0070B8]/25'
+                        : 'border-[#E2E8F0] hover:border-[#CBD5E1]'
+                    }`}
+                  >
+                    <img
+                      src={getOptimizedImageUrl(img.url, 400)}
+                      alt={img.alt || `${product.title} view ${idx + 1}`}
+                      className="h-full w-full object-contain mix-blend-multiply"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col lg:col-span-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="blue">{formatCategoryLabel(product.category)}</Badge>
-            <Badge tone="neutral">{formatSkuCode(product.id)}</Badge>
-            <Badge tone="success">API Verified Listing</Badge>
-          </div>
+          <p className="text-sm text-[#64748B]">
+            {formatCategoryLabel(product.category)} ·{' '}
+            {product.sku ?? formatSkuCode(product.id)}
+          </p>
 
-          <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
+          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
             {product.title}
           </h1>
 
-          <div className="mt-4 flex flex-wrap items-center gap-4">
-            <span className="font-mono text-3xl font-bold tabular-nums text-[#0B1220]">
+          <div className="mt-5 flex flex-wrap items-center gap-5">
+            <span className="text-3xl font-semibold tabular-nums text-[#0F172A]">
               {formatCurrency(product.price)}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F6F9] px-3 py-1 text-sm">
-              <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-              <span className="font-bold text-[#111827]">
+            <span className="inline-flex items-center gap-1.5 text-sm tabular-nums text-[#475569]">
+              <Star
+                className="h-4 w-4 fill-amber-400 text-amber-400"
+                aria-hidden="true"
+              />
+              <span className="font-semibold text-[#0F172A]">
                 {product.rating.rate.toFixed(1)}
               </span>
-              <span className="text-[#6B7280]">({product.rating.count} reviews)</span>
+              <span>({product.rating.count} reviews)</span>
             </span>
+            {typeof product.stockQty === 'number' && (
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-xs font-medium tabular-nums ${
+                  product.stockQty > 0
+                    ? 'bg-emerald-50 text-emerald-800'
+                    : 'bg-amber-50 text-amber-800'
+                }`}
+              >
+                {product.stockQty > 0
+                  ? `${product.stockQty} in stock`
+                  : 'Quote on availability'}
+              </span>
+            )}
           </div>
 
-          <p className="mt-6 border-t border-[#EAEEF3] pt-6 text-sm leading-relaxed text-[#374151]">
+          <p className="mt-6 border-t border-[#E2E8F0] pt-6 text-[15px] leading-relaxed text-[#334155]">
             {product.description}
           </p>
 
-          {/* Quantity & Actions */}
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <div className="inline-flex h-12 items-center rounded-md border border-[#C3CCD8] bg-white">
+            <div className="inline-flex h-12 items-center rounded-md border border-[#CBD5E1] bg-white">
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 aria-label="Decrease quantity"
-                className="inline-flex h-full w-11 items-center justify-center text-[#374151] hover:bg-[#F4F6F9] cursor-pointer"
+                className="inline-flex h-full w-11 items-center justify-center text-[#334155] hover:bg-[#F5F7FA] cursor-pointer"
               >
-                <Minus className="h-4 w-4" />
+                <Minus className="h-4 w-4" aria-hidden="true" />
               </button>
-              <span className="w-11 text-center font-mono text-sm font-bold text-[#111827]">
+              <span className="w-11 text-center text-sm font-semibold tabular-nums text-[#0F172A]">
                 {quantity}
               </span>
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.min(999, q + 1))}
                 aria-label="Increase quantity"
-                className="inline-flex h-full w-11 items-center justify-center text-[#374151] hover:bg-[#F4F6F9] cursor-pointer"
+                className="inline-flex h-full w-11 items-center justify-center text-[#334155] hover:bg-[#F5F7FA] cursor-pointer"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             <Button
               size="lg"
               onClick={() => addToCart(product, quantity)}
-              className="flex-1 min-w-[180px]"
+              className="min-w-[160px] flex-1"
             >
-              <ShoppingCart className="h-4 w-4" />
-              <span>Add to Cart</span>
+              Add to cart
             </Button>
 
             <button
               type="button"
               onClick={() => toggleCompare(product)}
-              className={`inline-flex h-12 items-center gap-2 rounded-md border px-4 text-sm font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex h-12 items-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors cursor-pointer ${
                 compared
-                  ? 'border-[#0077C8] bg-[#EBF5FC] text-[#0077C8]'
-                  : 'border-[#C3CCD8] bg-white text-[#374151] hover:border-[#0077C8] hover:text-[#0077C8]'
+                  ? 'border-[#0070B8] bg-[#EEF6FC] text-[#0070B8]'
+                  : 'border-[#CBD5E1] bg-white text-[#334155] hover:border-[#0070B8] hover:text-[#0070B8]'
               }`}
             >
-              {compared ? <Check className="h-4 w-4" /> : <GitCompareArrows className="h-4 w-4" />}
-              <span>{compared ? 'Compared' : 'Compare'}</span>
+              {compared ? (
+                <Check className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <GitCompareArrows className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>{compared ? 'In comparison' : 'Compare'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => toggleWishlist(product)}
-              aria-label={saved ? 'Remove from saved' : 'Save item'}
+              aria-label={saved ? 'Remove from saved items' : 'Save item'}
               className={`inline-flex h-12 w-12 items-center justify-center rounded-md border transition-colors cursor-pointer ${
                 saved
-                  ? 'border-[#0077C8] bg-[#EBF5FC] text-[#0077C8]'
-                  : 'border-[#C3CCD8] bg-white text-[#374151] hover:border-[#0077C8] hover:text-[#0077C8]'
+                  ? 'border-[#0070B8] bg-[#EEF6FC] text-[#0070B8]'
+                  : 'border-[#CBD5E1] bg-white text-[#334155] hover:border-[#0070B8] hover:text-[#0070B8]'
               }`}
             >
-              <Bookmark className={`h-4 w-4 ${saved ? 'fill-[#0077C8]' : ''}`} />
+              <Bookmark
+                className={`h-4 w-4 ${saved ? 'fill-[#0070B8]' : ''}`}
+                aria-hidden="true"
+              />
             </button>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 rounded-xl border border-[#DCE2EA] bg-[#F4F6F9] p-5 sm:grid-cols-2">
-            <div className="flex items-start gap-3">
-              <Truck className="h-5 w-5 shrink-0 text-[#0077C8]" />
-              <div>
-                <p className="text-xs font-bold text-[#111827]">
-                  Quotation Ready
-                </p>
-                <p className="mt-0.5 text-xs text-[#4B5563]">
-                  Add to cart to generate a bulk demo enquiry reference.
-                </p>
-              </div>
+          {specEntries.length > 0 && (
+            <div className="mt-10 border-t border-[#E2E8F0] pt-6">
+              <h2 className="font-display text-base font-bold text-[#0F172A]">
+                Specifications
+              </h2>
+              <dl className="mt-4 divide-y divide-[#E2E8F0] rounded-lg border border-[#E2E8F0] bg-[#F5F7FA]/60">
+                {specEntries.map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="grid grid-cols-3 gap-4 px-4 py-3 text-sm"
+                  >
+                    <dt className="font-medium text-[#475569]">{label}</dt>
+                    <dd className="col-span-2 text-[#0F172A]">{value}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <div className="flex items-start gap-3">
-              <ShieldCheck className="h-5 w-5 shrink-0 text-[#0077C8]" />
-              <div>
-                <p className="text-xs font-bold text-[#111827]">
-                  Transparent Data
-                </p>
-                <p className="mt-0.5 text-xs text-[#4B5563]">
-                  Fields displayed originate strictly from Fake Store API.
-                </p>
-              </div>
-            </div>
-          </div>
+          )}
+
+          <p className="mt-6 text-xs text-[#64748B]">
+            Pricing and availability are loaded from the DigiTech catalogue.
+            Cart and saved items stay in this browser until you submit an
+            enquiry.
+          </p>
         </div>
       </div>
 
       {related.length > 0 && (
-        <section className="mt-20 border-t border-[#DCE2EA] pt-12">
-          <h2 className="mb-6 font-display text-2xl font-bold text-[#111827]">
+        <section className="mt-20 border-t border-[#E2E8F0] pt-14">
+          <h2 className="mb-8 font-display text-2xl font-bold text-[#0F172A]">
             More in {formatCategoryLabel(product.category)}
           </h2>
           <ProductGrid products={related} />

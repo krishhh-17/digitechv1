@@ -1,14 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  GitCompareArrows,
-  Plus,
-  ShoppingCart,
-  Star,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { Star, Trash2, X } from 'lucide-react';
 import { useProducts } from '../hooks/useProducts';
 import { useStore } from '../context/StoreContext';
 import {
@@ -43,18 +35,14 @@ export function ComparePage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1360px] px-5 py-10 sm:px-8">
-      <div className="flex flex-col gap-5 border-b border-[#DCE2EA] pb-8 lg:flex-row lg:items-end lg:justify-between">
+    <div className="mx-auto max-w-[1320px] px-5 py-10 sm:px-8">
+      <div className="flex flex-col gap-5 border-b border-[#E2E8F0] pb-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0077C8]">
-            Side-by-Side Matrix · Up to 3 Products
-          </p>
-          <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-[#111827] sm:text-4xl">
-            Compare Products
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
+            Compare products
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#4B5563]">
-            Review exact API fields side by side including title, category,
-            price, customer rating, and description.
+          <p className="mt-2 max-w-2xl text-[15px] text-[#475569]">
+            Inspect up to three items side by side from the DigiTech catalogue.
           </p>
         </div>
 
@@ -64,138 +52,148 @@ export function ComparePage() {
               <select
                 value={selectedId}
                 onChange={(e) => setSelectedId(e.target.value)}
-                aria-label="Add product to comparison"
-                className="h-10 max-w-[240px] rounded-md border border-[#C3CCD8] bg-white px-3 text-xs text-[#111827] focus:border-[#0077C8] focus:outline-none"
+                aria-label="Select item to compare"
+                className="h-10 max-w-[240px] rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:border-[#0070B8] focus:outline-none"
               >
-                <option value="">Select product to add…</option>
+                <option value="">Select item to add…</option>
                 {availableToAdd.map((product) => (
                   <option key={product.id} value={product.id}>
                     {product.title.slice(0, 44)} ({formatCurrency(product.price)})
                   </option>
                 ))}
               </select>
-              <Button size="sm" disabled={!selectedId} onClick={handleQuickAdd} className="h-10">
-                <Plus className="h-4 w-4" />
-                <span>Add</span>
+              <Button
+                size="sm"
+                disabled={!selectedId}
+                onClick={handleQuickAdd}
+                className="h-10"
+              >
+                Add item
               </Button>
             </div>
           )}
 
           {compareItems.length > 0 && (
-            <Button variant="secondary" size="sm" onClick={clearCompare} className="h-10">
-              <Trash2 className="h-4 w-4" />
-              <span>Clear All</span>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={clearCompare}
+              className="h-10"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              <span>Clear list</span>
             </Button>
           )}
         </div>
       </div>
 
       {compareItems.length === 0 ? (
-        <div className="mt-12 flex flex-col items-center justify-center rounded-2xl border border-[#DCE2EA] bg-[#F4F6F9] px-6 py-20 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EBF5FC] text-[#0077C8]">
-            <GitCompareArrows className="h-6 w-6" />
-          </div>
-          <h2 className="mt-5 font-display text-xl font-bold text-[#111827]">
-            No products selected for comparison
+        <div className="mt-12 rounded-lg bg-[#F5F7FA] px-6 py-20 text-center">
+          <h2 className="font-display text-xl font-bold text-[#0F172A]">
+            No items selected
           </h2>
-          <p className="mt-2 max-w-md text-sm text-[#4B5563]">
-            Use the compare icon on any product card or select an item from the
-            dropdown above to begin.
+          <p className="mx-auto mt-2 max-w-md text-sm text-[#475569]">
+            Choose an item from the menu above or click compare on any product
+            in the catalogue.
           </p>
           <div className="mt-6">
-            <ButtonLink to="/products">
-              <span>Browse Catalogue</span>
-              <ArrowRight className="h-4 w-4" />
-            </ButtonLink>
+            <ButtonLink to="/products">Browse catalogue</ButtonLink>
           </div>
         </div>
       ) : (
-        <div className="mt-8 overflow-x-auto rounded-xl border border-[#DCE2EA] bg-white shadow-sm">
+        <div className="mt-8 overflow-x-auto border-t border-[#E2E8F0]">
           <table className="w-full min-w-[640px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#DCE2EA] bg-[#F4F6F9]">
-                <th className="w-44 p-5 text-xs font-bold uppercase tracking-wider text-[#6B7280]">
-                  Attribute
+              <tr className="border-b border-[#E2E8F0]">
+                <th className="w-40 py-6 pr-4 text-sm font-medium text-[#64748B]">
+                  Field
                 </th>
                 {compareItems.map((product) => (
-                  <th key={product.id} className="p-5 align-top">
-                    <div className="relative rounded-xl border border-[#DCE2EA] bg-white p-4">
-                      <button
-                        type="button"
-                        onClick={() => removeFromCompare(product.id)}
-                        aria-label={`Remove ${product.title}`}
-                        className="absolute right-2 top-2 rounded-full p-1 text-[#6B7280] hover:bg-[#F4F6F9] hover:text-red-600 cursor-pointer"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                      <Link to={`/products/${product.id}`}>
-                        <StudioImage
-                          src={product.image}
-                          alt={product.title}
-                          className="mx-auto aspect-[4/3] w-full max-w-[180px] rounded-lg p-4"
-                        />
-                        <p className="mt-3 line-clamp-2 font-display text-sm font-bold text-[#111827] hover:text-[#0077C8]">
-                          {product.title}
-                        </p>
-                      </Link>
-                      <Button
-                        size="sm"
-                        className="mt-3 w-full"
-                        onClick={() => addToCart(product, 1)}
-                      >
-                        <ShoppingCart className="h-3.5 w-3.5" />
-                        <span>Add to Cart</span>
-                      </Button>
-                    </div>
+                  <th key={product.id} className="relative py-6 pr-6 align-top">
+                    <button
+                      type="button"
+                      onClick={() => removeFromCompare(product.id)}
+                      aria-label={`Remove ${product.title}`}
+                      className="absolute right-6 top-6 rounded p-1 text-[#64748B] hover:bg-[#F5F7FA] hover:text-red-600 cursor-pointer"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <Link to={`/products/${product.id}`} className="block pr-8">
+                      <StudioImage
+                        src={product.image}
+                        alt={product.title}
+                        width={400}
+                        className="aspect-[4/3] w-full max-w-[200px] rounded-md p-4"
+                      />
+                      <p className="mt-3 line-clamp-2 max-w-xs font-display text-sm font-bold text-[#0F172A] hover:text-[#0070B8]">
+                        {product.title}
+                      </p>
+                    </Link>
+                    <Button
+                      size="sm"
+                      className="mt-3"
+                      onClick={() => addToCart(product, 1)}
+                    >
+                      Add to cart
+                    </Button>
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EAEEF3] text-sm">
+            <tbody className="divide-y divide-[#E2E8F0] text-sm">
               <tr>
-                <td className="p-5 font-semibold text-[#4B5563]">SKU</td>
+                <td className="py-4 pr-4 text-[#64748B]">SKU</td>
                 {compareItems.map((p) => (
-                  <td key={p.id} className="p-5 font-mono text-xs text-[#111827]">
-                    {formatSkuCode(p.id)}
+                  <td key={p.id} className="py-4 pr-6 tabular-nums text-[#0F172A]">
+                    {p.sku ?? formatSkuCode(p.id)}
                   </td>
                 ))}
               </tr>
               <tr>
-                <td className="p-5 font-semibold text-[#4B5563]">Category</td>
+                <td className="py-4 pr-4 text-[#64748B]">Category</td>
                 {compareItems.map((p) => (
-                  <td key={p.id} className="p-5 text-[#111827]">
+                  <td key={p.id} className="py-4 pr-6 text-[#0F172A]">
                     {formatCategoryLabel(p.category)}
                   </td>
                 ))}
               </tr>
               <tr>
-                <td className="p-5 font-semibold text-[#4B5563]">Price</td>
+                <td className="py-4 pr-4 text-[#64748B]">Price</td>
                 {compareItems.map((p) => (
-                  <td key={p.id} className="p-5 font-mono text-lg font-bold text-[#0077C8]">
+                  <td
+                    key={p.id}
+                    className="py-4 pr-6 text-base font-semibold tabular-nums text-[#0F172A]"
+                  >
                     {formatCurrency(p.price)}
                   </td>
                 ))}
               </tr>
               <tr>
-                <td className="p-5 font-semibold text-[#4B5563]">Rating</td>
+                <td className="py-4 pr-4 text-[#64748B]">Rating</td>
                 {compareItems.map((p) => (
-                  <td key={p.id} className="p-5">
-                    <span className="inline-flex items-center gap-1 font-mono text-sm">
-                      <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                      <strong className="text-[#111827]">
+                  <td key={p.id} className="py-4 pr-6">
+                    <span className="inline-flex items-center gap-1 tabular-nums">
+                      <Star
+                        className="h-4 w-4 fill-amber-400 text-amber-400"
+                        aria-hidden="true"
+                      />
+                      <strong className="text-[#0F172A]">
                         {p.rating.rate.toFixed(1)}
                       </strong>
-                      <span className="text-[#6B7280]">({p.rating.count})</span>
+                      <span className="text-[#64748B]">({p.rating.count})</span>
                     </span>
                   </td>
                 ))}
               </tr>
               <tr>
-                <td className="p-5 font-semibold text-[#4B5563] align-top">
+                <td className="py-4 pr-4 align-top text-[#64748B]">
                   Description
                 </td>
                 {compareItems.map((p) => (
-                  <td key={p.id} className="p-5 text-xs leading-relaxed text-[#4B5563]">
+                  <td
+                    key={p.id}
+                    className="py-4 pr-6 text-sm leading-relaxed text-[#475569]"
+                  >
                     {p.description}
                   </td>
                 ))}

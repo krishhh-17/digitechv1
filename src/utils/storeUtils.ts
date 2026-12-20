@@ -30,6 +30,15 @@ export const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: 'name-asc', label: 'Name: A to Z' },
 ];
 
+const CATEGORY_LABELS: Record<string, string> = {
+  'mens-clothing': "Men's Clothing",
+  "men's clothing": "Men's Clothing",
+  'womens-clothing': "Women's Clothing",
+  "women's clothing": "Women's Clothing",
+  electronics: 'Electronics',
+  jewelery: 'Jewelery',
+};
+
 export function formatCurrency(value: number): string {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -41,14 +50,86 @@ export function formatCurrency(value: number): string {
 
 export function formatCategoryLabel(category: string): string {
   if (!category) return 'All Categories';
-  return category
-    .split(' ')
+  const normalized = category.trim().toLowerCase();
+  if (CATEGORY_LABELS[normalized]) {
+    return CATEGORY_LABELS[normalized];
+  }
+  return normalized
+    .split(/[\s-]+/)
+    .filter(Boolean)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 }
 
 export function formatSkuCode(id: number): string {
   return `DT-${String(id).padStart(4, '0')}`;
+}
+
+const CLOUDINARY_TRANSFORM_TOKEN_RE =
+  /^(f|q|w|h|c|g|e|ar|dpr|fl|t|b|r|o|bo|co|cs)_[^,/]+$/i;
+
+function isCloudinaryTransformSegment(segment: string): boolean {
+  if (!segment || /^v\d+$/.test(segment)) return false;
+  const parts = segment.split(',').filter(Boolean);
+  return (
+    parts.length > 0 &&
+    parts.every((part) => CLOUDINARY_TRANSFORM_TOKEN_RE.test(part))
+  );
+}
+
+/**
+ * Idempotently applies Cloudinary f_auto,q_auto (and optional w_<width>)
+ * delivery transforms to Cloudinary URLs, leaving non-Cloudinary URLs unchanged.
+ */
+export function getOptimizedImageUrl(
+  url: string,
+  width?: 400 | 800 | 1200
+): string {
+  if (!url) return '';
+  if (!url.includes('res.cloudinary.com') || !url.includes('/image/upload/')) {
+    return url;
+  }
+
+  const marker = '/image/upload/';
+  const idx = url.indexOf(marker);
+  if (idx === -1) return url;
+
+  const prefix = url.slice(0, idx + marker.length);
+  const rest = url.slice(idx + marker.length);
+  const segments = rest.split('/');
+
+  let leadingTransformCount = 0;
+  const existingTokens: string[] = [];
+
+  while (
+    leadingTransformCount < segments.length - 1 &&
+    isCloudinaryTransformSegment(segments[leadingTransformCount])
+  ) {
+    existingTokens.push(
+      ...segments[leadingTransformCount].split(',').filter(Boolean)
+    );
+    leadingTransformCount += 1;
+  }
+
+  const filteredTokens = existingTokens.filter(
+    (token) =>
+      !token.startsWith('f_') &&
+      !token.startsWith('q_') &&
+      (!width || !token.startsWith('w_'))
+  );
+
+  const transformTokens = ['f_auto', 'q_auto'];
+  if (width) {
+    transformTokens.push(`w_${width}`);
+  }
+  for (const token of filteredTokens) {
+    if (!transformTokens.includes(token)) {
+      transformTokens.push(token);
+    }
+  }
+
+  const remainder = segments.slice(leadingTransformCount).join('/');
+  return `${prefix}${transformTokens.join(',')}/${remainder}`;
 }
 
 export function calculateCartSubtotal(items: CartItem[]): number {
@@ -69,8 +150,12 @@ export function filterAndSortProducts(
   const maxPrice = filters.maxPrice !== '' ? Number(filters.maxPrice) : null;
 
   const filtered = products.filter((product) => {
-    if (query && !product.title.toLowerCase().includes(query)) {
-      return false;
+    if (query) {
+      const matchesTitle = product.title.toLowerCase().includes(query);
+      const matchesSku = product.sku?.toLowerCase().includes(query) ?? false;
+      if (!matchesTitle && !matchesSku) {
+        return false;
+      }
     }
 
     if (minPrice !== null && !Number.isNaN(minPrice) && product.price < minPrice) {

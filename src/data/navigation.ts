@@ -1,6 +1,6 @@
 export interface MegaMenuColumn {
   title: string;
-  links: { label: string; to: string; description?: string; badge?: string }[];
+  links: { label: string; to: string; description?: string }[];
 }
 
 export interface NavItem {
@@ -18,61 +18,36 @@ export interface NavItem {
 
 export const PRIMARY_NAV_ITEMS: NavItem[] = [
   {
-    id: 'memory',
-    label: 'Memory',
-    to: '/products?category=electronics',
-    megaMenu: {
-      featuredTitle: 'DDR5 Pro & Precision Modules',
-      featuredCopy:
-        'Built for seamless multitasking, high-bandwidth workflows, and guaranteed system compatibility.',
-      featuredCta: 'Shop Electronics',
-      featuredTo: '/products?category=electronics',
-      columns: [
-        {
-          title: 'Shop by Category',
-          links: [
-            { label: 'All Products', to: '/products', description: 'Complete live API catalogue' },
-            { label: 'Electronics & Tech', to: '/products?category=electronics', description: 'Drives, monitors & hardware' },
-            { label: 'Top Rated Gear', to: '/products?sort=rating-desc', badge: 'Popular' },
-          ],
-        },
-        {
-          title: 'Tools & Help',
-          links: [
-            { label: 'Compare Side by Side', to: '/compare', description: 'Compare up to 3 items' },
-            { label: 'Compatibility Guide', to: '/about', description: 'How upgrades work' },
-            { label: 'Quotation Basket', to: '/enquiry', description: 'Bulk supply requests' },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    id: 'storage',
-    label: 'SSDs & Storage',
+    id: 'shop',
+    label: 'Shop',
     to: '/products',
     megaMenu: {
-      featuredTitle: 'High-Speed Storage & Supply',
+      featuredTitle: 'Full product catalogue',
       featuredCopy:
-        'Explore reliable drives, enclosures, and curated product selections sourced directly from our live API catalogue.',
-      featuredCta: 'Explore Catalogue',
+        'Filter DigiTech products by category, price range, and rating.',
+      featuredCta: 'Browse catalogue',
       featuredTo: '/products',
       columns: [
         {
-          title: 'Browse Storefront',
+          title: 'Categories',
           links: [
+            { label: 'All products', to: '/products' },
             { label: 'Electronics', to: '/products?category=electronics' },
             { label: 'Jewelery', to: '/products?category=jewelery' },
-            { label: "Men's Clothing", to: "/products?category=men's%20clothing" },
-            { label: "Women's Clothing", to: "/products?category=women's%20clothing" },
+            { label: "Men's clothing", to: '/products?category=mens-clothing' },
+            {
+              label: "Women's clothing",
+              to: '/products?category=womens-clothing',
+            },
           ],
         },
         {
-          title: 'Quick Filters',
+          title: 'Sort & compare',
           links: [
-            { label: 'Price: Low to High', to: '/products?sort=price-asc' },
-            { label: 'Price: High to Low', to: '/products?sort=price-desc' },
-            { label: 'Best Reviewed', to: '/products?sort=rating-desc' },
+            { label: 'Highest rated', to: '/products?sort=rating-desc' },
+            { label: 'Lowest price', to: '/products?sort=price-asc' },
+            { label: 'Highest price', to: '/products?sort=price-desc' },
+            { label: 'Compare up to three', to: '/compare' },
           ],
         },
       ],
@@ -85,43 +60,41 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'enquiry',
-    label: 'B2B Enquiry',
+    label: 'Enquiry',
     to: '/enquiry',
   },
   {
-    id: 'support',
-    label: 'Support',
+    id: 'about',
+    label: 'About',
     to: '/about',
   },
 ];
 
 export const FOOTER_COLUMNS = [
   {
-    title: 'Products',
+    title: 'Catalogue',
     links: [
-      { label: 'All Products', to: '/products' },
+      { label: 'All products', to: '/products' },
       { label: 'Electronics', to: '/products?category=electronics' },
       { label: 'Jewelery', to: '/products?category=jewelery' },
-      { label: "Men's Clothing", to: "/products?category=men's%20clothing" },
-      { label: "Women's Clothing", to: "/products?category=women's%20clothing" },
+      { label: "Men's clothing", to: '/products?category=mens-clothing' },
+      { label: "Women's clothing", to: '/products?category=womens-clothing' },
     ],
   },
   {
-    title: 'Tools & Services',
+    title: 'Workflows',
     links: [
-      { label: 'Upgrade Finder', to: '/#upgrade-finder' },
-      { label: 'Compare Products', to: '/compare' },
-      { label: 'Quotation Enquiry', to: '/enquiry' },
-      { label: 'Installation Guides', to: '/about' },
+      { label: 'Find products', to: '/#finder' },
+      { label: 'Compare items', to: '/compare' },
+      { label: 'Submit enquiry', to: '/enquiry' },
+      { label: 'Platform overview', to: '/about' },
     ],
   },
   {
-    title: 'Support',
+    title: 'Platform',
     links: [
+      { label: 'Admin panel', to: '/admin' },
       { label: 'About DigiTech', to: '/about' },
-      { label: 'Compatibility FAQs', to: '/about' },
-      { label: 'Order & Quote Scope', to: '/enquiry' },
-      { label: 'Fake Store API Docs', to: 'https://fakestoreapi.com/docs', external: true },
     ],
   },
 ];

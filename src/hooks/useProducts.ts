@@ -30,7 +30,7 @@ export function useProducts(): UseProductsResult {
       setError(
         err instanceof Error
           ? err.message
-          : 'Unable to reach the Fake Store API right now.'
+          : 'Unable to reach the DigiTech catalogue API right now.'
       );
     } finally {
       setLoading(false);
