@@ -137,6 +137,8 @@ describe('M2 Admin Dashboard & Catalog CRUD Acceptance Tests', () => {
         quotedEnquiries: 2,
         // quoted (450.25 + 300.50) + won (920.75) = 1671.5
         quotedValue: 1671.5,
+        paidPaymentsCount: 0,
+        paidRevenue: 0,
       });
 
       expect(res.body.enquiryBreakdown).toEqual({
