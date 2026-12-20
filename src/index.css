@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Archivo", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-canvas: #0A0C10;
+  --color-surface: #12151C;
+  --color-surface-elevated: #181C25;
+  --color-line: #232834;
+  --color-line-strong: #32394A;
+  --color-ink: #F3F5F8;
+  --color-ink-secondary: #B2BAC8;
+  --color-ink-muted: #8C96A8;
+  --color-accent: #E5A93B;
+  --color-accent-hover: #F0BA52;
+  --color-studio: #ECEEF1;
+}
+
+@layer base {
+  html {
+    background-color: #0A0C10;
+    color: #F3F5F8;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  body {
+    background-color: #0A0C10;
+    color: #F3F5F8;
+    letter-spacing: 0.01em;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: #E5A93B;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle studio surface vignette for product cutout photography */
+.studio-well {
+  background: radial-gradient(circle at 50% 42%, #F6F7F9 0%, #E5E8EC 100%);
+}

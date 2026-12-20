@@ -1,0 +1,6 @@
+{
+  "name": "DigiTech Industrial MiniShop",
+  "description": "A dark-mode, frontend-only industrial-style e-commerce demonstration powered by the Fake Store API with search, filtering, comparison, wishlist, cart, and B2B quotation enquiry workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
