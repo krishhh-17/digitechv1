@@ -64,6 +64,24 @@ export type EnquiryType =
 
 export type EnquiryStatus = 'new' | 'reviewing' | 'quoted' | 'won' | 'closed';
 
+export type PaymentMode = 'mock' | 'live';
+
+export type PaymentCurrency = 'USD' | 'INR';
+
+export type PaymentStatus =
+  | 'created'
+  | 'authorized'
+  | 'captured'
+  | 'failed'
+  | 'refunded';
+
+export type EnquiryPaymentStatus =
+  | 'unpaid'
+  | 'pending'
+  | 'paid'
+  | 'failed'
+  | 'refunded';
+
 export interface EnquirySubmission {
   referenceId: string;
   submittedAt: string;
@@ -77,6 +95,8 @@ export interface EnquirySubmission {
   totalAmount: number;
   status?: EnquiryStatus;
   quotedAmount?: number | null;
+  paymentStatus?: EnquiryPaymentStatus;
+  paidAt?: string | null;
 }
 
 export interface ToastMessage {
@@ -150,6 +170,8 @@ export interface TrackedEnquiryResponse {
     requestType: EnquiryType;
     totalAmount: number;
     quotedAmount: number | null;
+    paymentStatus?: EnquiryPaymentStatus;
+    paidAt?: string | null;
     itemCount: number;
     createdAt: string;
     updatedAt: string;
@@ -277,6 +299,8 @@ export interface AdminEnquiry {
   assignedTo?: { _id: string; name: string; email?: string } | string | null;
   internalNotes: AdminInternalNote[];
   quotedAmount?: number | null;
+  paymentStatus?: EnquiryPaymentStatus;
+  paidAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -291,7 +315,185 @@ export interface AdminDashboardData {
     newEnquiries: number;
     quotedEnquiries: number;
     quotedValue: number;
+    paidPaymentsCount?: number;
+    paidRevenue?: number;
   };
   enquiryBreakdown: Record<EnquiryStatus, number>;
   recentEnquiries: AdminEnquiry[];
+}
+
+export interface SiteContentData {
+  hero: {
+    headline: string;
+    subheadline: string;
+    primaryCtaLabel: string;
+    primaryCtaTo: string;
+    secondaryCtaLabel: string;
+    secondaryCtaTo: string;
+  };
+  workflow: {
+    heading: string;
+    subheading: string;
+  };
+  about: {
+    title: string;
+    lead: string;
+    card1Title: string;
+    card1Body: string;
+    card2Title: string;
+    card2Body: string;
+    card3Title: string;
+    card3Body: string;
+  };
+  footer: {
+    description: string;
+    copyrightText: string;
+    tagline: string;
+  };
+  updatedAt?: string | null;
+}
+
+export interface SystemDiagnosticsData {
+  timestamp: string;
+  server: {
+    environment: string;
+    nodeVersion: string;
+    port: number;
+    uptimeSeconds: number;
+    memoryRssMb: number;
+    memoryHeapUsedMb: number;
+  };
+  database: {
+    status: string;
+    name: string;
+    host: string;
+    pingMs: number | null;
+    collections: {
+      products: number;
+      categories: number;
+      enquiries: number;
+      users: number;
+      siteContent: number;
+      payments?: number;
+    };
+  };
+  cloudinary: {
+    configured: boolean;
+    cloudName: string | null;
+    hasApiKey: boolean;
+    hasApiSecret: boolean;
+  };
+  razorpay?: {
+    mode: PaymentMode;
+    configured: boolean;
+    hasKeyId: boolean;
+    hasKeySecret: boolean;
+    hasWebhookSecret: boolean;
+    webhookEndpoint: string;
+  };
+  middlewares: { name: string; status: string; description: string }[];
+  controllers: { group: string; method: string; path: string; access: string }[];
+}
+
+/* -------------------------------------------------------------------------- */
+/* Payment & Webhook DTO Types                                                */
+/* -------------------------------------------------------------------------- */
+
+export interface PaymentConfigResponse {
+  mode: PaymentMode;
+  keyId: string;
+  currency: PaymentCurrency;
+  webhookEndpoint: string;
+}
+
+export interface PaymentOrderSummary {
+  _id: string;
+  referenceId: string;
+  razorpayOrderId: string;
+  amount: number;
+  amountPaise: number;
+  currency: PaymentCurrency;
+  status: PaymentStatus;
+}
+
+export interface CreatePaymentOrderResponse {
+  mode: PaymentMode;
+  keyId: string;
+  payment: PaymentOrderSummary;
+}
+
+export interface PaymentStatusDetail {
+  _id?: string;
+  referenceId: string;
+  razorpayOrderId: string;
+  razorpayPaymentId?: string;
+  amount: number;
+  amountPaise: number;
+  currency: PaymentCurrency;
+  mode: PaymentMode;
+  status: PaymentStatus;
+  method?: string;
+  failureCode?: string;
+  failureDescription?: string;
+  refundId?: string;
+  refundedAmountPaise?: number;
+  paidAt?: string | null;
+  updatedAt?: string;
+}
+
+export interface PaymentStatusResponse {
+  enquiry: {
+    referenceId: string;
+    status: EnquiryStatus;
+    paymentStatus: EnquiryPaymentStatus;
+    totalAmount: number;
+    quotedAmount: number | null;
+    paidAt: string | null;
+  };
+  payment: PaymentStatusDetail | null;
+}
+
+export interface SimulateWebhookResponse {
+  received: boolean;
+  duplicate?: boolean;
+  ignored?: boolean;
+  event: string;
+  paymentStatus?: PaymentStatus;
+  enquiryPaymentStatus?: EnquiryPaymentStatus;
+}
+
+export interface PaymentWebhookEventLog {
+  _id?: string;
+  eventId?: string;
+  event: string;
+  paymentId?: string;
+  status: string;
+  receivedAt: string;
+  payloadHash: string;
+}
+
+export interface AdminPayment {
+  _id: string;
+  enquiryId: string;
+  referenceId: string;
+  customerEmail: string;
+  customerName: string;
+  amount: number;
+  amountPaise: number;
+  currency: PaymentCurrency;
+  mode: PaymentMode;
+  status: PaymentStatus;
+  razorpayOrderId: string;
+  razorpayPaymentId?: string;
+  method?: string;
+  failureCode?: string;
+  failureDescription?: string;
+  refundId?: string;
+  refundedAmountPaise?: number;
+  webhookEvents: PaymentWebhookEventLog[];
+  lastWebhookEvent?: string;
+  lastWebhookAt?: string;
+  paidAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
 }

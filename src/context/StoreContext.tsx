@@ -10,6 +10,7 @@ import {
 } from 'react';
 import type {
   CartItem,
+  EnquiryPaymentStatus,
   EnquiryStatus,
   EnquirySubmission,
   Product,
@@ -58,7 +59,12 @@ interface StoreContextValue {
   saveEnquiry: (submission: EnquirySubmission) => void;
   updateEnquiryRecord: (
     referenceId: string,
-    patch: { status?: EnquiryStatus; quotedAmount?: number | null }
+    patch: {
+      status?: EnquiryStatus;
+      quotedAmount?: number | null;
+      paymentStatus?: EnquiryPaymentStatus;
+      paidAt?: string | null;
+    }
   ) => void;
   clearEnquiries: () => void;
 
@@ -231,7 +237,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const updateEnquiryRecord = useCallback(
     (
       referenceId: string,
-      patch: { status?: EnquiryStatus; quotedAmount?: number | null }
+      patch: {
+        status?: EnquiryStatus;
+        quotedAmount?: number | null;
+        paymentStatus?: EnquiryPaymentStatus;
+        paidAt?: string | null;
+      }
     ) => {
       setEnquiries((prev) =>
         prev.map((item) =>
@@ -242,6 +253,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 ...(patch.quotedAmount !== undefined
                   ? { quotedAmount: patch.quotedAmount }
                   : {}),
+                ...(patch.paymentStatus !== undefined
+                  ? { paymentStatus: patch.paymentStatus }
+                  : {}),
+                ...(patch.paidAt !== undefined ? { paidAt: patch.paidAt } : {}),
               }
             : item
         )

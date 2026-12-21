@@ -9,6 +9,7 @@ import type {
   AdminCreateUserPayload,
   AdminDashboardData,
   AdminEnquiry,
+  AdminPayment,
   AdminProduct,
   AdminProductPayload,
   AdminStaffUser,
@@ -16,6 +17,10 @@ import type {
   CloudinaryUploadResult,
   EnquiryStatus,
   PaginationMeta,
+  PaymentMode,
+  PaymentStatus,
+  SiteContentData,
+  SystemDiagnosticsData,
 } from '../types/store';
 
 export interface AdminProductsQuery {
@@ -203,6 +208,9 @@ export async function uploadAdminImage(
   formData.append('image', file);
   if (productSlug) {
     formData.append('productSlug', productSlug);
+    if (productSlug === 'categories') {
+      formData.append('scope', 'categories');
+    }
   }
 
   return apiRequest<CloudinaryUploadResult>('/admin/uploads/image', {
@@ -377,4 +385,63 @@ export async function deleteAdminUser(
       method: 'DELETE',
     }
   );
+}
+
+export async function getAdminContent(): Promise<SiteContentData> {
+  const res = await apiRequest<{ content: SiteContentData }>('/admin/content');
+  return res.content;
+}
+
+export async function updateAdminContent(
+  payload: Partial<SiteContentData>
+): Promise<SiteContentData> {
+  const res = await apiRequest<{ content: SiteContentData }>('/admin/content', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+  return res.content;
+}
+
+export async function getAdminDiagnostics(): Promise<SystemDiagnosticsData> {
+  return apiRequest<SystemDiagnosticsData>('/admin/diagnostics');
+}
+
+export interface AdminPaymentsQuery {
+  status?: PaymentStatus | 'all';
+  mode?: PaymentMode | 'all';
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface AdminPaymentsResponse {
+  payments: AdminPayment[];
+  pagination: PaginationMeta;
+}
+
+export async function getAdminPayments(
+  query: AdminPaymentsQuery = {}
+): Promise<AdminPaymentsResponse> {
+  const params = new URLSearchParams();
+  if (query.status && query.status !== 'all') {
+    params.set('status', query.status);
+  }
+  if (query.mode && query.mode !== 'all') {
+    params.set('mode', query.mode);
+  }
+  if (query.search) params.set('search', query.search);
+  if (query.page) params.set('page', String(query.page));
+  if (query.limit) params.set('limit', String(query.limit));
+
+  const qs = params.toString();
+  return apiRequest<AdminPaymentsResponse>(
+    `/admin/payments${qs ? `?${qs}` : ''}`
+  );
+}
+
+export async function getAdminPaymentById(id: string): Promise<AdminPayment> {
+  const res = await apiRequest<{ payment: AdminPayment }>(
+    `/admin/payments/${encodeURIComponent(id)}`
+  );
+  return res.payment;
 }
