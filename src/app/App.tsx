@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import { StoreProvider } from '../context/StoreContext';
 import { AdminAuthProvider } from '../context/AdminAuthContext';
+import { SiteContentProvider } from '../context/SiteContentContext';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
 import { CartDrawer } from '../components/cart/CartDrawer';
@@ -45,12 +46,14 @@ function AppShell() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AdminAuthProvider>
-        <StoreProvider>
-          <ScrollToTop />
-          <AppShell />
-        </StoreProvider>
-      </AdminAuthProvider>
+      <SiteContentProvider>
+        <AdminAuthProvider>
+          <StoreProvider>
+            <ScrollToTop />
+            <AppShell />
+          </StoreProvider>
+        </AdminAuthProvider>
+      </SiteContentProvider>
     </BrowserRouter>
   );
 }

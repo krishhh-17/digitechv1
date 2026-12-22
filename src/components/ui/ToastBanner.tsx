@@ -18,16 +18,16 @@ export function ToastBanner() {
             toast.tone === 'error'
               ? 'border-red-200 bg-white text-red-700'
               : toast.tone === 'neutral'
-                ? 'border-[#DCE2EA] bg-white text-[#111827]'
-                : 'border-[#0077C8]/25 bg-[#0B1220] text-white'
+                ? 'border-[#E2E8F0] bg-white text-[#0F172A]'
+                : 'border-[#0070B8]/25 bg-[#0F172A] text-white'
           }`}
         >
           {toast.tone === 'error' ? (
             <AlertCircle className="h-4 w-4 shrink-0 text-red-500" aria-hidden="true" />
           ) : toast.tone === 'neutral' ? (
-            <Info className="h-4 w-4 shrink-0 text-[#6B7280]" aria-hidden="true" />
+            <Info className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />
           ) : (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00A3E0]" aria-hidden="true" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-sky-400" aria-hidden="true" />
           )}
           <span className="flex-1 leading-snug">{toast.message}</span>
           <button

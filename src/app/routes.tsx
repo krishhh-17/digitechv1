@@ -13,7 +13,10 @@ import { AdminProductsPage } from '../pages/admin/AdminProductsPage';
 import { AdminProductFormPage } from '../pages/admin/AdminProductFormPage';
 import { AdminCategoriesPage } from '../pages/admin/AdminCategoriesPage';
 import { AdminEnquiriesPage } from '../pages/admin/AdminEnquiriesPage';
+import { AdminPaymentsPage } from '../pages/admin/AdminPaymentsPage';
+import { AdminPagesContentPage } from '../pages/admin/AdminPagesContentPage';
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
+import { AdminDiagnosticsPage } from '../pages/admin/AdminDiagnosticsPage';
 
 export function AppRoutes() {
   return (
@@ -36,7 +39,10 @@ export function AppRoutes() {
           <Route path="products/:id" element={<AdminProductFormPage />} />
           <Route path="categories" element={<AdminCategoriesPage />} />
           <Route path="enquiries" element={<AdminEnquiriesPage />} />
+          <Route path="payments" element={<AdminPaymentsPage />} />
+          <Route path="pages" element={<AdminPagesContentPage />} />
           <Route path="users" element={<AdminUsersPage />} />
+          <Route path="diagnostics" element={<AdminDiagnosticsPage />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>
       </Route>
