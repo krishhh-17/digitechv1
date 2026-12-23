@@ -104,6 +104,8 @@ export function Navbar() {
                 aria-hidden="true"
               />
               <input
+                id="navbar-search"
+                name="search"
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}

@@ -29,6 +29,8 @@ export function MobileNavDrawer({
           aria-hidden="true"
         />
         <input
+          id="mobile-search"
+          name="search"
           type="search"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FOOTER_COLUMNS } from '../../data/navigation';
+import { useSiteContent } from '../../context/SiteContentContext';
 import { getCategorySummaries } from '../../services/productService';
 import type { CategorySummary } from '../../types/store';
 
 export function Footer() {
+  const { content } = useSiteContent();
   const [liveCategories, setLiveCategories] = useState<CategorySummary[] | null>(
     null
   );
@@ -54,10 +56,7 @@ export function Footer() {
             DigiTech
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-300">
-            Browse the DigiTech product catalogue, compare up to three items
-            side by side, and submit quotation requests backed by live
-            server-side pricing. Cart and comparison selections stay in this
-            browser until submitted.
+            {content.footer.description}
           </p>
         </div>
 
@@ -86,9 +85,9 @@ export function Footer() {
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-[1320px] flex-col gap-2 px-5 py-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>© {new Date().getFullYear()} DigiTech Catalogue & Quotation Portal.</p>
+          <p>© {new Date().getFullYear()} {content.footer.copyrightText}</p>
           <div className="flex items-center gap-4">
-            <span>Direct quotation requests · No online card checkout</span>
+            <span>{content.footer.tagline}</span>
             <Link
               to="/admin"
               className="text-slate-400 underline underline-offset-4 transition-colors hover:text-white"
