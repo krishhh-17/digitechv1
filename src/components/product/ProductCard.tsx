@@ -21,6 +21,8 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
   const compared = isInCompare(product.id);
   const saved = isInWishlist(product.id);
+  const outOfStock =
+    typeof product.stockQty === 'number' && product.stockQty <= 0;
 
   return (
     <article className="group flex h-full flex-col">
@@ -31,6 +33,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         <StudioImage
           src={product.image}
           alt={product.title}
+          width={400}
           priority={priority}
           className="aspect-[4/3] w-full p-8"
           imgClassName="h-full w-full group-hover:scale-[1.04]"
@@ -70,10 +73,11 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         <div className="mt-4 flex items-center gap-2 border-t border-[#E2E8F0] pt-4">
           <button
             type="button"
+            disabled={outOfStock}
             onClick={() => addToCart(product, 1)}
-            className="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-[#0070B8] px-3 text-sm font-medium text-white transition-colors hover:bg-[#005A94] whitespace-nowrap cursor-pointer"
+            className="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-[#0070B8] px-3 text-sm font-medium text-white transition-colors hover:bg-[#005A94] whitespace-nowrap cursor-pointer disabled:cursor-not-allowed disabled:bg-[#CBD5E1] disabled:text-[#475569]"
           >
-            Add to cart
+            {outOfStock ? 'Out of stock' : 'Add to cart'}
           </button>
 
           <button

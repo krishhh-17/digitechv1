@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
+import { useSiteContent } from '../../context/SiteContentContext';
 import { SectionHeading } from '../ui/SectionHeading';
 
 export function EnquiryWorkflow() {
+  const { content } = useSiteContent();
   return (
     <section
       aria-labelledby="workflow-heading"
@@ -10,8 +12,7 @@ export function EnquiryWorkflow() {
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
         <SectionHeading
           id="workflow-heading"
-          title="How quotation enquiries work"
-          description="Keep your shortlist in this browser, then submit your request directly to our quotation team."
+          title={content.workflow.heading}
           actionLabel="Open enquiry form"
           actionTo="/enquiry"
         />

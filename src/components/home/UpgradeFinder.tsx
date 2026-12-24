@@ -37,9 +37,6 @@ export function UpgradeFinder({ categorySummaries = [] }: UpgradeFinderProps) {
           >
             Narrow the catalogue
           </h2>
-          <p className="text-sm text-[#475569]">
-            Pick a category, price limit, and sort order to jump straight to matching items.
-          </p>
         </div>
 
         <form

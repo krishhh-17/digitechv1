@@ -24,7 +24,6 @@ export function ComparePreview({ products }: ComparePreviewProps) {
       <SectionHeading
         id="compare-preview-heading"
         title="Compare items side by side"
-        description="Select up to three products from the catalogue to review titles, categories, prices, and ratings together."
         actionLabel="Open comparison"
         actionTo="/compare"
       />

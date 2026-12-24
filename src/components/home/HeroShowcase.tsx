@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useSiteContent } from '../../context/SiteContentContext';
 import type { Product } from '../../types/store';
 import { ButtonLink } from '../ui/Button';
 import { StudioImage } from '../ui/StudioImage';
@@ -8,31 +9,31 @@ interface HeroShowcaseProps {
 }
 
 export function HeroShowcase({ products }: HeroShowcaseProps) {
+  const { content } = useSiteContent();
   const spotlight =
-    products.find((p) => p.isFeatured) ??
-    products.find((p) => p.category === 'electronics') ??
-    products[0] ??
-    null;
+    products.find((p) => p.category === 'electronics') ?? products[0] ?? null;
 
   return (
     <section className="mx-auto max-w-[1320px] px-5 pb-16 pt-12 sm:px-8 lg:pb-24 lg:pt-20">
       <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <h1 className="max-w-xl font-display text-[clamp(2.4rem,4.8vw,3.9rem)] font-bold leading-[1.06] tracking-tight text-[#0F172A]">
-            Source and compare catalogue products in one place.
+            {content.hero.headline}
           </h1>
           <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-[#475569]">
-            Browse the DigiTech catalogue, compare up to three items side by
-            side, and submit quotation or technical support enquiries with
-            server-verified pricing.
+            {content.hero.subheadline}
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-4">
-            <ButtonLink to="/products" variant="primary" size="lg">
-              Browse catalogue
+            <ButtonLink to={content.hero.primaryCtaTo} variant="primary" size="lg">
+              {content.hero.primaryCtaLabel}
             </ButtonLink>
-            <ButtonLink to="/enquiry" variant="secondary" size="lg">
-              Request a quote
+            <ButtonLink
+              to={content.hero.secondaryCtaTo}
+              variant="secondary"
+              size="lg"
+            >
+              {content.hero.secondaryCtaLabel}
             </ButtonLink>
           </div>
         </div>

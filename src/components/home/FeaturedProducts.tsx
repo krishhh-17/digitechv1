@@ -50,7 +50,6 @@ export function FeaturedProducts({
         <SectionHeading
           id="featured-heading"
           title="Catalogue picks"
-          description="Sort active listings by customer rating, electronics category, or unit price."
           actionLabel="Open full catalogue"
           actionTo="/products"
         />

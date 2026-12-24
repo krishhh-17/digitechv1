@@ -20,7 +20,6 @@ export function CategoryShowcase({
       <SectionHeading
         id="categories-heading"
         title="Shop by category"
-        description="Active product groups loaded live from MongoDB."
         actionLabel="View all products"
         actionTo="/products"
       />
