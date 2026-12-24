@@ -10,6 +10,7 @@ import {
 } from 'react';
 import type {
   CartItem,
+  EnquiryStatus,
   EnquirySubmission,
   Product,
   ToastMessage,
@@ -55,7 +56,13 @@ interface StoreContextValue {
 
   enquiries: EnquirySubmission[];
   saveEnquiry: (submission: EnquirySubmission) => void;
+  updateEnquiryRecord: (
+    referenceId: string,
+    patch: { status?: EnquiryStatus; quotedAmount?: number | null }
+  ) => void;
   clearEnquiries: () => void;
+
+  syncProductsWithCatalogue: (liveProducts: Product[]) => void;
 
   toasts: ToastMessage[];
   dismissToast: (id: number) => void;
@@ -221,8 +228,113 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setEnquiries((prev) => [submission, ...prev]);
   }, []);
 
+  const updateEnquiryRecord = useCallback(
+    (
+      referenceId: string,
+      patch: { status?: EnquiryStatus; quotedAmount?: number | null }
+    ) => {
+      setEnquiries((prev) =>
+        prev.map((item) =>
+          item.referenceId === referenceId
+            ? {
+                ...item,
+                ...(patch.status !== undefined ? { status: patch.status } : {}),
+                ...(patch.quotedAmount !== undefined
+                  ? { quotedAmount: patch.quotedAmount }
+                  : {}),
+              }
+            : item
+        )
+      );
+    },
+    []
+  );
+
   const clearEnquiries = useCallback(() => {
     setEnquiries([]);
+  }, []);
+
+  const syncProductsWithCatalogue = useCallback((liveProducts: Product[]) => {
+    const byId = new Map<number, Product>();
+    const byMongoId = new Map<string, Product>();
+    for (const p of liveProducts) {
+      byId.set(p.id, p);
+      if (p._id) byMongoId.set(p._id, p);
+    }
+
+    const resolve = (item: Product): Product | null =>
+      (item._id && byMongoId.get(item._id)) || byId.get(item.id) || null;
+
+    setCart((prev) => {
+      let changed = false;
+      const next: CartItem[] = [];
+      for (const line of prev) {
+        const fresh = resolve(line.product);
+        if (!fresh) {
+          changed = true;
+          continue;
+        }
+        if (
+          fresh.price !== line.product.price ||
+          fresh.title !== line.product.title ||
+          fresh.image !== line.product.image ||
+          fresh.category !== line.product.category ||
+          fresh.stockQty !== line.product.stockQty
+        ) {
+          changed = true;
+          next.push({ product: fresh, quantity: line.quantity });
+        } else {
+          next.push(line);
+        }
+      }
+      return changed ? next : prev;
+    });
+
+    setCompareItems((prev) => {
+      let changed = false;
+      const next: Product[] = [];
+      for (const item of prev) {
+        const fresh = resolve(item);
+        if (!fresh) {
+          changed = true;
+          continue;
+        }
+        if (
+          fresh.price !== item.price ||
+          fresh.title !== item.title ||
+          fresh.image !== item.image ||
+          fresh.category !== item.category ||
+          fresh.stockQty !== item.stockQty
+        ) {
+          changed = true;
+        }
+        next.push(fresh);
+      }
+      return changed ? next : prev;
+    });
+
+    setWishlistItems((prev) => {
+      let changed = false;
+      const next: Product[] = [];
+      for (const item of prev) {
+        const fresh = resolve(item);
+        if (!fresh) {
+          changed = true;
+          continue;
+        }
+        if (
+          fresh.price !== item.price ||
+          fresh.title !== item.title ||
+          fresh.image !== item.image ||
+          fresh.category !== item.category ||
+          fresh.stockQty !== item.stockQty
+        ) {
+          changed = true;
+        }
+        next.push(fresh);
+      }
+      return changed ? next : prev;
+    });
   }, []);
 
   const cartCount = useMemo(() => calculateCartCount(cart), [cart]);
@@ -251,7 +363,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       toggleWishlist,
       enquiries,
       saveEnquiry,
+      updateEnquiryRecord,
       clearEnquiries,
+      syncProductsWithCatalogue,
       toasts,
       dismissToast,
       pushToast,
@@ -278,7 +392,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       toggleWishlist,
       enquiries,
       saveEnquiry,
+      updateEnquiryRecord,
       clearEnquiries,
+      syncProductsWithCatalogue,
       toasts,
       dismissToast,
       pushToast,

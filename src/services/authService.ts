@@ -24,6 +24,14 @@ export async function logout(): Promise<void> {
   });
 }
 
+export async function getSession(): Promise<AdminUser | null> {
+  const data = await apiRequest<{ authenticated: boolean; user: AdminUser | null }>(
+    '/auth/session',
+    { skipUnauthorizedHandler: true }
+  );
+  return data.authenticated ? data.user : null;
+}
+
 export async function getMe(): Promise<AdminUser | null> {
   try {
     const data = await apiRequest<AuthUserResponse>('/auth/me', {

@@ -13,6 +13,7 @@ import { AdminProductsPage } from '../pages/admin/AdminProductsPage';
 import { AdminProductFormPage } from '../pages/admin/AdminProductFormPage';
 import { AdminCategoriesPage } from '../pages/admin/AdminCategoriesPage';
 import { AdminEnquiriesPage } from '../pages/admin/AdminEnquiriesPage';
+import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
 
 export function AppRoutes() {
   return (
@@ -35,6 +36,7 @@ export function AppRoutes() {
           <Route path="products/:id" element={<AdminProductFormPage />} />
           <Route path="categories" element={<AdminCategoriesPage />} />
           <Route path="enquiries" element={<AdminEnquiriesPage />} />
+          <Route path="users" element={<AdminUsersPage />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>
       </Route>

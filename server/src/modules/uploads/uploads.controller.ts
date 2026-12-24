@@ -4,7 +4,11 @@ import {
   uploadBufferToCloudinary,
 } from '../../config/cloudinary';
 import { AppError } from '../../middleware/errorHandler';
-import { sanitizeUploadSlug, uploadImageMetaSchema } from './uploads.schema';
+import {
+  deleteImagePublicIdSchema,
+  sanitizeUploadSlug,
+  uploadImageMetaSchema,
+} from './uploads.schema';
 
 export async function uploadImageHandler(
   req: Request,
@@ -51,27 +55,17 @@ export async function deleteImageHandler(
       (req.body as { publicId?: unknown } | undefined)?.publicId ??
       req.query?.publicId;
 
-    if (typeof rawPublicId !== 'string') {
+    const parsedPublicId = deleteImagePublicIdSchema.safeParse(rawPublicId);
+    if (!parsedPublicId.success) {
       throw new AppError(
         400,
         'INVALID_PUBLIC_ID',
-        'A valid Cloudinary publicId starting with "digitech/" is required'
+        parsedPublicId.error.issues[0]?.message ||
+          'Invalid Cloudinary publicId; must start with "digitech/"'
       );
     }
 
-    const publicId = rawPublicId.trim();
-    if (
-      !publicId.startsWith('digitech/') ||
-      publicId.length <= 'digitech/'.length ||
-      publicId.includes('..') ||
-      publicId.includes('\\')
-    ) {
-      throw new AppError(
-        400,
-        'INVALID_PUBLIC_ID',
-        'Invalid Cloudinary publicId; must start with "digitech/"'
-      );
-    }
+    const publicId = parsedPublicId.data;
 
     await destroyCloudinaryAsset(publicId);
 

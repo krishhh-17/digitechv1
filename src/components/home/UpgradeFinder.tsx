@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  ADVISOR_BUDGETS,
-  ADVISOR_PRIORITIES,
-  ADVISOR_USE_CASES,
-} from '../../data/advisorData';
+import { ADVISOR_BUDGETS, ADVISOR_PRIORITIES } from '../../data/advisorData';
+import type { CategorySummary } from '../../types/store';
 import { Button } from '../ui/Button';
 
-export function UpgradeFinder() {
+interface UpgradeFinderProps {
+  categorySummaries?: CategorySummary[];
+}
+
+export function UpgradeFinder({ categorySummaries = [] }: UpgradeFinderProps) {
   const navigate = useNavigate();
   const [category, setCategory] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
@@ -58,9 +59,13 @@ export function UpgradeFinder() {
               onChange={(e) => setCategory(e.target.value)}
               className="h-11 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-[15px] text-[#0F172A] focus:border-[#0070B8] focus:outline-none"
             >
-              {ADVISOR_USE_CASES.map((opt) => (
-                <option key={opt.id} value={opt.category}>
-                  {opt.label}
+              <option value="">All Categories</option>
+              {categorySummaries.map((cat) => (
+                <option key={cat._id} value={cat.slug}>
+                  {cat.name}
+                  {typeof cat.productCount === 'number'
+                    ? ` (${cat.productCount})`
+                    : ''}
                 </option>
               ))}
             </select>

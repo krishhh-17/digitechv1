@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Minus, Plus, Trash2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Minus, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { submitEnquiry } from '../services/enquiryService';
+import { submitEnquiry, trackEnquiry } from '../services/enquiryService';
 import type { EnquirySubmission, EnquiryType } from '../types/store';
 import {
   formatCategoryLabel,
@@ -46,9 +46,31 @@ export function EnquiryPage() {
     clearCart,
     enquiries,
     saveEnquiry,
+    updateEnquiryRecord,
     clearEnquiries,
     pushToast,
   } = useStore();
+
+  const [refreshingRefId, setRefreshingRefId] = useState<string | null>(null);
+
+  const handleRefreshEnquiryStatus = async (referenceId: string, email: string) => {
+    setRefreshingRefId(referenceId);
+    try {
+      const res = await trackEnquiry(referenceId, email);
+      updateEnquiryRecord(referenceId, {
+        status: res.enquiry.status,
+        quotedAmount: res.enquiry.quotedAmount,
+      });
+      pushToast(`${referenceId} is now "${res.enquiry.status}"`, 'accent');
+    } catch (err) {
+      pushToast(
+        err instanceof Error ? err.message : 'Could not refresh enquiry status',
+        'error'
+      );
+    } finally {
+      setRefreshingRefId(null);
+    }
+  };
 
   const [form, setForm] = useState<FormValues>(INITIAL_FORM);
   const [formErrors, setFormErrors] = useState<
@@ -450,13 +472,41 @@ export function EnquiryPage() {
                       <span className="font-semibold tabular-nums text-[#0070B8]">
                         {enq.referenceId}
                       </span>
-                      <span className="text-xs text-[#64748B]">
-                        {enq.requestType}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded bg-[#EEF6FC] px-2 py-0.5 text-[11px] font-medium capitalize text-[#0070B8]">
+                          {enq.status ?? 'new'}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={refreshingRefId === enq.referenceId}
+                          onClick={() =>
+                            void handleRefreshEnquiryStatus(
+                              enq.referenceId,
+                              enq.email
+                            )
+                          }
+                          aria-label={`Refresh status for ${enq.referenceId}`}
+                          title="Sync latest status from server"
+                          className="rounded p-1 text-[#64748B] hover:bg-[#F5F7FA] hover:text-[#0070B8] disabled:opacity-50 cursor-pointer"
+                        >
+                          <RefreshCw
+                            className={`h-3.5 w-3.5 ${
+                              refreshingRefId === enq.referenceId
+                                ? 'animate-spin'
+                                : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </div>
                     </div>
-                    <p className="mt-0.5 text-xs text-[#475569]">
-                      {enq.fullName} · {formatCurrency(enq.totalAmount)}
-                      {enq.status ? ` · ${enq.status}` : ''}
+                    <p className="mt-1 text-xs text-[#475569]">
+                      {enq.fullName} · {enq.requestType} ·{' '}
+                      {formatCurrency(enq.totalAmount)}
+                      {enq.quotedAmount !== null &&
+                      enq.quotedAmount !== undefined
+                        ? ` · Quoted: ${formatCurrency(enq.quotedAmount)}`
+                        : ''}
                     </p>
                   </li>
                 ))}

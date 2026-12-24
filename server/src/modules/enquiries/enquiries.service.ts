@@ -177,3 +177,35 @@ export async function createPublicEnquiry(payload: CreateEnquiryBody) {
     'Could not generate a unique enquiry reference ID'
   );
 }
+
+export async function trackPublicEnquiry(referenceId: string, email: string) {
+  const doc = await Enquiry.findOne({
+    referenceId: referenceId.trim().toUpperCase(),
+    email: email.trim().toLowerCase(),
+  })
+    .select(
+      'referenceId status requestType totalAmount quotedAmount items createdAt updatedAt'
+    )
+    .lean();
+
+  if (!doc) {
+    throw new AppError(
+      404,
+      'ENQUIRY_NOT_FOUND',
+      'No enquiry matched that reference ID and email'
+    );
+  }
+
+  return {
+    enquiry: {
+      referenceId: doc.referenceId,
+      status: doc.status,
+      requestType: doc.requestType,
+      totalAmount: doc.totalAmount,
+      quotedAmount: doc.quotedAmount ?? null,
+      itemCount: (doc.items ?? []).reduce((sum, item) => sum + item.quantity, 0),
+      createdAt: doc.createdAt,
+      updatedAt: doc.updatedAt,
+    },
+  };
+}

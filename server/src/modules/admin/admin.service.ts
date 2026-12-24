@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import type { FilterQuery, Types } from 'mongoose';
 import { destroyCloudinaryAsset } from '../../config/cloudinary';
 import { AppError } from '../../middleware/errorHandler';
@@ -19,12 +20,14 @@ import {
   assertValidObjectId,
   type AdminCreateCategoryBody,
   type AdminCreateProductBody,
+  type AdminCreateUserBody,
   type AdminExportEnquiriesQuery,
   type AdminListEnquiriesQuery,
   type AdminListProductsQuery,
   type AdminUpdateCategoryBody,
   type AdminUpdateEnquiryBody,
   type AdminUpdateProductBody,
+  type AdminUpdateUserBody,
 } from './admin.schema';
 
 function escapeRegex(value: string): string {
@@ -576,6 +579,32 @@ export async function listAdminCategories() {
   };
 }
 
+export async function getAdminCategoryById(id: string) {
+  assertValidObjectId(id, 'category');
+
+  const category = await Category.findById(id).lean();
+  if (!category) {
+    throw new AppError(404, 'CATEGORY_NOT_FOUND', 'Category not found');
+  }
+
+  const productCount = await Product.countDocuments({ category: category._id });
+
+  return {
+    category: {
+      _id: String(category._id),
+      name: category.name,
+      slug: category.slug,
+      description: category.description ?? '',
+      ...(category.thumbnail ? { thumbnail: category.thumbnail } : {}),
+      sortOrder: category.sortOrder ?? 0,
+      isActive: Boolean(category.isActive),
+      productCount,
+      createdAt: category.createdAt,
+      updatedAt: category.updatedAt,
+    },
+  };
+}
+
 function normalizeCategoryThumbnail(
   thumbnail: { url: string; publicId?: string } | null | undefined
 ): CategoryThumbnail | undefined {
@@ -969,4 +998,175 @@ export async function exportAdminEnquiriesCsv(
   });
 
   return [header, ...rows].join('\r\n');
+}
+
+export async function deleteAdminEnquiry(id: string) {
+  assertValidObjectId(id, 'enquiry');
+
+  const deleted = await Enquiry.findByIdAndDelete(id).lean();
+  if (!deleted) {
+    throw new AppError(404, 'ENQUIRY_NOT_FOUND', 'Enquiry not found');
+  }
+
+  return {
+    deleted: true,
+    id: String(deleted._id),
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Users CRUD (Admin & Staff)                                                 */
+/* -------------------------------------------------------------------------- */
+
+const BCRYPT_COST = 12;
+
+export async function listAdminUsers() {
+  const users = await User.find({})
+    .select('name email role isActive lastLoginAt createdAt updatedAt')
+    .sort({ role: 1, name: 1 })
+    .lean();
+
+  return {
+    users: users.map((u) => ({
+      id: String(u._id),
+      _id: String(u._id),
+      name: u.name,
+      email: u.email,
+      role: u.role,
+      isActive: Boolean(u.isActive),
+      lastLoginAt: u.lastLoginAt ?? null,
+      createdAt: u.createdAt,
+      updatedAt: u.updatedAt,
+    })),
+  };
+}
+
+export async function createAdminUser(body: AdminCreateUserBody) {
+  const normalizedEmail = body.email.trim().toLowerCase();
+  const exists = await User.exists({ email: normalizedEmail });
+  if (exists) {
+    throw new AppError(
+      409,
+      'DUPLICATE_KEY',
+      `A user with email "${normalizedEmail}" already exists`
+    );
+  }
+
+  const passwordHash = await bcrypt.hash(body.password, BCRYPT_COST);
+
+  const created = await User.create({
+    name: body.name.trim(),
+    email: normalizedEmail,
+    passwordHash,
+    role: body.role ?? 'editor',
+    isActive: body.isActive ?? true,
+  });
+
+  return {
+    user: {
+      id: String(created._id),
+      _id: String(created._id),
+      name: created.name,
+      email: created.email,
+      role: created.role,
+      isActive: Boolean(created.isActive),
+      lastLoginAt: created.lastLoginAt ?? null,
+      createdAt: created.createdAt,
+      updatedAt: created.updatedAt,
+    },
+  };
+}
+
+export async function updateAdminUser(
+  id: string,
+  body: AdminUpdateUserBody,
+  actorId: string
+) {
+  assertValidObjectId(id, 'user');
+
+  const existing = await User.findById(id).lean();
+  if (!existing) {
+    throw new AppError(404, 'USER_NOT_FOUND', 'User not found');
+  }
+
+  if (String(existing._id) === actorId) {
+    if (body.isActive === false) {
+      throw new AppError(
+        400,
+        'CANNOT_DEACTIVATE_SELF',
+        'You cannot deactivate your own account'
+      );
+    }
+    if (body.role !== undefined && body.role !== 'admin') {
+      throw new AppError(
+        400,
+        'CANNOT_DEMOTE_SELF',
+        'You cannot remove admin privileges from your own account'
+      );
+    }
+  }
+
+  const setFields: Record<string, unknown> = {};
+  if (body.name !== undefined) setFields.name = body.name.trim();
+  if (body.role !== undefined) setFields.role = body.role;
+  if (body.isActive !== undefined) setFields.isActive = body.isActive;
+  if (body.password !== undefined) {
+    setFields.passwordHash = await bcrypt.hash(body.password, BCRYPT_COST);
+  }
+
+  const updated =
+    Object.keys(setFields).length > 0
+      ? await User.findByIdAndUpdate(
+          id,
+          { $set: setFields },
+          { new: true, runValidators: true }
+        )
+          .select('name email role isActive lastLoginAt createdAt updatedAt')
+          .lean()
+      : existing;
+
+  if (!updated) {
+    throw new AppError(404, 'USER_NOT_FOUND', 'User not found');
+  }
+
+  return {
+    user: {
+      id: String(updated._id),
+      _id: String(updated._id),
+      name: updated.name,
+      email: updated.email,
+      role: updated.role,
+      isActive: Boolean(updated.isActive),
+      lastLoginAt: updated.lastLoginAt ?? null,
+      createdAt: updated.createdAt,
+      updatedAt: updated.updatedAt,
+    },
+  };
+}
+
+export async function deleteAdminUser(id: string, actorId: string) {
+  assertValidObjectId(id, 'user');
+
+  if (id === actorId) {
+    throw new AppError(
+      400,
+      'CANNOT_DELETE_SELF',
+      'You cannot delete your own account'
+    );
+  }
+
+  const deleted = await User.findByIdAndDelete(id).lean();
+  if (!deleted) {
+    throw new AppError(404, 'USER_NOT_FOUND', 'User not found');
+  }
+
+  await Enquiry.updateMany(
+    { assignedTo: deleted._id },
+    { $unset: { assignedTo: 1 } }
+  );
+
+  return {
+    deleted: true,
+    id: String(deleted._id),
+  };
 }

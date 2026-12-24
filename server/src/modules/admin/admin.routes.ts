@@ -4,28 +4,36 @@ import { validate } from '../../middleware/validate';
 import {
   createCategoryHandler,
   createProductHandler,
+  createUserHandler,
   deleteCategoryHandler,
+  deleteEnquiryHandler,
   deleteProductHandler,
+  deleteUserHandler,
   exportEnquiriesCsvHandler,
+  getCategoryHandler,
   getDashboardHandler,
   getEnquiryHandler,
   getProductHandler,
   listCategoriesHandler,
   listEnquiriesHandler,
   listProductsHandler,
+  listUsersHandler,
   updateCategoryHandler,
   updateEnquiryHandler,
   updateProductHandler,
+  updateUserHandler,
 } from './admin.controller';
 import {
   adminCreateCategorySchema,
   adminCreateProductSchema,
+  adminCreateUserSchema,
   adminExportEnquiriesQuerySchema,
   adminListEnquiriesQuerySchema,
   adminListProductsQuerySchema,
   adminUpdateCategorySchema,
   adminUpdateEnquirySchema,
   adminUpdateProductSchema,
+  adminUpdateUserSchema,
 } from './admin.schema';
 
 const router = Router();
@@ -67,6 +75,11 @@ router.get(
   requireRole('admin', 'editor'),
   listCategoriesHandler
 );
+router.get(
+  '/categories/:id',
+  requireRole('admin', 'editor'),
+  getCategoryHandler
+);
 router.post(
   '/categories',
   requireRole('admin'),
@@ -105,5 +118,22 @@ router.patch(
   validate({ body: adminUpdateEnquirySchema }),
   updateEnquiryHandler
 );
+router.delete('/enquiries/:id', requireRole('admin'), deleteEnquiryHandler);
+
+// Users (Admin & Staff management)
+router.get('/users', requireRole('admin', 'editor'), listUsersHandler);
+router.post(
+  '/users',
+  requireRole('admin'),
+  validate({ body: adminCreateUserSchema }),
+  createUserHandler
+);
+router.patch(
+  '/users/:id',
+  requireRole('admin'),
+  validate({ body: adminUpdateUserSchema }),
+  updateUserHandler
+);
+router.delete('/users/:id', requireRole('admin'), deleteUserHandler);
 
 export const adminRouter = router;

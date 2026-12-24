@@ -3,28 +3,36 @@ import { AppError } from '../../middleware/errorHandler';
 import type {
   AdminCreateCategoryBody,
   AdminCreateProductBody,
+  AdminCreateUserBody,
   AdminExportEnquiriesQuery,
   AdminListEnquiriesQuery,
   AdminListProductsQuery,
   AdminUpdateCategoryBody,
   AdminUpdateEnquiryBody,
   AdminUpdateProductBody,
+  AdminUpdateUserBody,
 } from './admin.schema';
 import {
   createAdminCategory,
   createAdminProduct,
+  createAdminUser,
   deleteAdminCategory,
+  deleteAdminEnquiry,
   deleteAdminProduct,
+  deleteAdminUser,
   exportAdminEnquiriesCsv,
+  getAdminCategoryById,
   getAdminDashboardData,
   getAdminEnquiryById,
   getAdminProductById,
   listAdminCategories,
   listAdminEnquiries,
   listAdminProducts,
+  listAdminUsers,
   updateAdminCategory,
   updateAdminEnquiry,
   updateAdminProduct,
+  updateAdminUser,
 } from './admin.service';
 
 export async function getDashboardHandler(
@@ -118,6 +126,19 @@ export async function listCategoriesHandler(
 ): Promise<void> {
   try {
     const result = await listAdminCategories();
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getCategoryHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const result = await getAdminCategoryById(String(req.params.id));
     res.status(200).json(result);
   } catch (err) {
     next(err);
@@ -230,6 +251,81 @@ export async function updateEnquiryHandler(
       req.body as AdminUpdateEnquiryBody,
       { id: req.user.id, name: req.user.name }
     );
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function deleteEnquiryHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const result = await deleteAdminEnquiry(String(req.params.id));
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listUsersHandler(
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const result = await listAdminUsers();
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function createUserHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const result = await createAdminUser(req.body as AdminCreateUserBody);
+    res.status(201).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updateUserHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.user) {
+      throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
+    }
+    const result = await updateAdminUser(
+      String(req.params.id),
+      req.body as AdminUpdateUserBody,
+      req.user.id
+    );
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function deleteUserHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.user) {
+      throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
+    }
+    const result = await deleteAdminUser(String(req.params.id), req.user.id);
     res.status(200).json(result);
   } catch (err) {
     next(err);

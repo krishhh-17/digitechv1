@@ -1,18 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getAllProducts, getCategories } from '../services/productService';
-import type { Product } from '../types/store';
+import { getAllProducts, getCategorySummaries } from '../services/productService';
+import { useStore } from '../context/StoreContext';
+import type { CategorySummary, Product } from '../types/store';
 
 interface UseProductsResult {
   products: Product[];
   categories: string[];
+  categorySummaries: CategorySummary[];
   loading: boolean;
   error: string | null;
   reload: () => Promise<void>;
 }
 
 export function useProducts(): UseProductsResult {
+  const { syncProductsWithCatalogue } = useStore();
   const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
+  const [categorySummaries, setCategorySummaries] = useState<CategorySummary[]>(
+    []
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -20,12 +25,13 @@ export function useProducts(): UseProductsResult {
     setLoading(true);
     setError(null);
     try {
-      const [allProducts, categoryList] = await Promise.all([
+      const [allProducts, summaries] = await Promise.all([
         getAllProducts(),
-        getCategories(),
+        getCategorySummaries(),
       ]);
       setProducts(allProducts);
-      setCategories(categoryList);
+      setCategorySummaries(summaries);
+      syncProductsWithCatalogue(allProducts);
     } catch (err) {
       setError(
         err instanceof Error
@@ -35,11 +41,18 @@ export function useProducts(): UseProductsResult {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [syncProductsWithCatalogue]);
 
   useEffect(() => {
     void reload();
   }, [reload]);
 
-  return { products, categories, loading, error, reload };
+  return {
+    products,
+    categories: categorySummaries.map((c) => c.slug),
+    categorySummaries,
+    loading,
+    error,
+    reload,
+  };
 }

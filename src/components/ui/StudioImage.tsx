@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Package } from 'lucide-react';
 import { getOptimizedImageUrl } from '../../utils/storeUtils';
 
@@ -21,6 +21,10 @@ export function StudioImage({
 }: StudioImageProps) {
   const [failed, setFailed] = useState(false);
   const optimizedSrc = getOptimizedImageUrl(src, width);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [optimizedSrc]);
 
   if (failed || !optimizedSrc) {
     return (

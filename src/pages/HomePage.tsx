@@ -9,13 +9,16 @@ import { EnquiryWorkflow } from '../components/home/EnquiryWorkflow';
 import { ResourcesSection } from '../components/home/ResourcesSection';
 
 export function HomePage() {
-  const { products, categories, loading, error, reload } = useProducts();
+  const { products, categorySummaries, loading, error, reload } = useProducts();
 
   return (
     <div>
       <HeroShowcase products={products} />
-      <UpgradeFinder />
-      <CategoryShowcase categories={categories} products={products} />
+      <UpgradeFinder categorySummaries={categorySummaries} />
+      <CategoryShowcase
+        categorySummaries={categorySummaries}
+        products={products}
+      />
       <FeaturedProducts
         products={products}
         loading={loading}

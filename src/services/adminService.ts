@@ -6,10 +6,13 @@ import {
 } from './apiClient';
 import type {
   AdminCategory,
+  AdminCreateUserPayload,
   AdminDashboardData,
   AdminEnquiry,
   AdminProduct,
   AdminProductPayload,
+  AdminStaffUser,
+  AdminUpdateUserPayload,
   CloudinaryUploadResult,
   EnquiryStatus,
   PaginationMeta,
@@ -138,6 +141,13 @@ export async function getAdminCategories(): Promise<AdminCategory[]> {
   return res.categories ?? [];
 }
 
+export async function getAdminCategoryById(id: string): Promise<AdminCategory> {
+  const res = await apiRequest<{ category: AdminCategory }>(
+    `/admin/categories/${encodeURIComponent(id)}`
+  );
+  return res.category;
+}
+
 export interface AdminCategoryPayload {
   name: string;
   slug?: string;
@@ -208,7 +218,6 @@ export async function deleteAdminImage(
     `/admin/uploads/image?publicId=${encodeURIComponent(publicId)}`,
     {
       method: 'DELETE',
-      body: JSON.stringify({ publicId }),
     }
   );
 }
@@ -317,4 +326,55 @@ export async function exportAdminEnquiriesCsv(
   link.click();
   link.remove();
   URL.revokeObjectURL(objectUrl);
+}
+
+export async function deleteAdminEnquiry(
+  id: string
+): Promise<{ deleted: boolean; id: string }> {
+  return apiRequest<{ deleted: boolean; id: string }>(
+    `/admin/enquiries/${encodeURIComponent(id)}`,
+    {
+      method: 'DELETE',
+    }
+  );
+}
+
+export async function getAdminUsers(): Promise<AdminStaffUser[]> {
+  const res = await apiRequest<{ users: AdminStaffUser[] }>('/admin/users');
+  return res.users ?? [];
+}
+
+export async function createAdminUser(
+  payload: AdminCreateUserPayload
+): Promise<AdminStaffUser> {
+  const res = await apiRequest<{ user: AdminStaffUser }>('/admin/users', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  return res.user;
+}
+
+export async function updateAdminUser(
+  id: string,
+  payload: AdminUpdateUserPayload
+): Promise<AdminStaffUser> {
+  const res = await apiRequest<{ user: AdminStaffUser }>(
+    `/admin/users/${encodeURIComponent(id)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }
+  );
+  return res.user;
+}
+
+export async function deleteAdminUser(
+  id: string
+): Promise<{ deleted: boolean; id: string }> {
+  return apiRequest<{ deleted: boolean; id: string }>(
+    `/admin/users/${encodeURIComponent(id)}`,
+    {
+      method: 'DELETE',
+    }
+  );
 }

@@ -84,7 +84,7 @@ const RAW_PRODUCTS: Array<{
     description:
       'Your perfect pack for everyday use and walks in the forest. Stash your laptop (up to 15 inches) in the padded sleeve, your everyday.',
     categorySlug: 'mens-clothing',
-    imageUrl: 'https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_.jpg',
+    imageUrl: 'https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png',
     rate: 3.9,
     count: 120,
     isFeatured: true,
@@ -98,7 +98,7 @@ const RAW_PRODUCTS: Array<{
       'Slim-fitting style, contrast raglan long sleeve, three-button henley placket, light weight & soft fabric for breathable and comfortable wearing.',
     categorySlug: 'mens-clothing',
     imageUrl:
-      'https://fakestoreapi.com/img/71-3HjGNDUL._AC_SY879._SX._UX._SY._UY_.jpg',
+      'https://fakestoreapi.com/img/71-3HjGNDUL._AC_SY879._SX._UX._SY._UY_t.png',
     rate: 4.1,
     count: 259,
     specs: { Fit: 'Slim Fit', Material: 'Cotton Blend' },
@@ -110,7 +110,7 @@ const RAW_PRODUCTS: Array<{
     description:
       'Great outerwear jackets for Spring/Autumn/Winter, suitable for many occasions, such as working, hiking, camping, mountain/rock climbing, cycling, traveling or other outdoors.',
     categorySlug: 'mens-clothing',
-    imageUrl: 'https://fakestoreapi.com/img/71li-ujtlUL._AC_UX679_.jpg',
+    imageUrl: 'https://fakestoreapi.com/img/71li-ujtlUL._AC_UX679_t.png',
     rate: 4.7,
     count: 500,
     isFeatured: true,
@@ -123,7 +123,7 @@ const RAW_PRODUCTS: Array<{
     description:
       'The color could be slightly different between on the screen and in practice. Please note that body builds vary by person.',
     categorySlug: 'mens-clothing',
-    imageUrl: 'https://fakestoreapi.com/img/71YXzeOuslL._AC_UY879_.jpg',
+    imageUrl: 'https://fakestoreapi.com/img/71YXzeOuslL._AC_UY879_t.png',
     rate: 2.1,
     count: 430,
     specs: { Fit: 'Slim', Care: 'Machine Washable' },
@@ -137,7 +137,7 @@ const RAW_PRODUCTS: Array<{
       "From our Legends Collection, the Naga was inspired by the mythical water dragon that protects the ocean's pearl.",
     categorySlug: 'jewelery',
     imageUrl:
-      'https://fakestoreapi.com/img/71pWzhdJNwL._AC_UL640_QL65_ML3_.jpg',
+      'https://fakestoreapi.com/img/71pWzhdJNwL._AC_UL640_QL65_ML3_t.png',
     rate: 4.6,
     count: 400,
     isFeatured: true,
@@ -151,7 +151,7 @@ const RAW_PRODUCTS: Array<{
       'Satisfaction Guaranteed. Return or exchange any order within 30 days. Designed and sold by Hafeez Center in the United States.',
     categorySlug: 'jewelery',
     imageUrl:
-      'https://fakestoreapi.com/img/61sbMiUnoGL._AC_UL640_QL65_ML3_.jpg',
+      'https://fakestoreapi.com/img/61sbMiUnoGL._AC_UL640_QL65_ML3_t.png',
     rate: 3.9,
     count: 70,
     specs: { Metal: '14K Solid Gold', Setting: 'Micropave' },
@@ -164,7 +164,7 @@ const RAW_PRODUCTS: Array<{
       'Classic Created Wedding Engagement Solitaire Diamond Promise Ring for Her. Gifts to spoil your love more for Engagement, Wedding, Anniversary.',
     categorySlug: 'jewelery',
     imageUrl:
-      'https://fakestoreapi.com/img/71YAIFU48IL._AC_UL640_QL65_ML3_.jpg',
+      'https://fakestoreapi.com/img/71YAIFU48IL._AC_UL640_QL65_ML3_t.png',
     rate: 3.0,
     count: 400,
     specs: { Plating: 'White Gold Plated', Cut: 'Princess' },
@@ -177,7 +177,7 @@ const RAW_PRODUCTS: Array<{
       'Rose Gold Plated Double Flared Tunnel Plug Earrings. Made of 316L Stainless Steel.',
     categorySlug: 'jewelery',
     imageUrl:
-      'https://fakestoreapi.com/img/51UDEzMJVpL._AC_UL640_QL65_ML3_.jpg',
+      'https://fakestoreapi.com/img/51UDEzMJVpL._AC_UL640_QL65_ML3_t.png',
     rate: 1.9,
     count: 100,
     specs: { Material: '316L Stainless Steel', Finish: 'Rose Gold' },
@@ -189,7 +189,7 @@ const RAW_PRODUCTS: Array<{
     description:
       'USB 3.0 and USB 2.0 Compatibility. Fast data transfers. Improve PC Performance. High Capacity; Compatibility Formatted NTFS for Windows.',
     categorySlug: 'electronics',
-    imageUrl: 'https://fakestoreapi.com/img/61IBBVJvSDL._AC_SY879_.jpg',
+    imageUrl: 'https://fakestoreapi.com/img/61IBBVJvSDL._AC_SY879_t.png',
     rate: 3.3,
     count: 203,
     specs: { Capacity: '2 TB', Interface: 'USB 3.0 / USB 2.0' },
@@ -201,7 +201,7 @@ const RAW_PRODUCTS: Array<{
     description:
       'Easy upgrade for faster boot up, shutdown, application load and response. Boosts burst write performance, making it ideal for typical PC workloads.',
     categorySlug: 'electronics',
-    imageUrl: 'https://fakestoreapi.com/img/61U7T1koQqL._AC_SX679_.jpg',
+    imageUrl: 'https://fakestoreapi.com/img/61U7T1koQqL._AC_SX679_t.png',
     rate: 2.9,
     count: 470,
     specs: { Capacity: '1 TB', Interface: 'SATA III 6 Gb/s', ReadSpeed: '535 MB/s' },
@@ -214,7 +214,7 @@ const RAW_PRODUCTS: Array<{
     description:
       '3D NAND flash are applied to deliver high transfer speeds. Remarkable transfer speeds that enable faster bootup and improved overall system performance.',
     categorySlug: 'electronics',
-    imageUrl: 'https://fakestoreapi.com/img/71kWymZ+c+L._AC_SX679_.jpg',
+    imageUrl: 'https://fakestoreapi.com/img/71kWymZ+c+L._AC_SX679_t.png',
     rate: 4.8,
     count: 319,
     isFeatured: true,
@@ -228,7 +228,7 @@ const RAW_PRODUCTS: Array<{
     description:
       "Expand your PS4 gaming experience, Play anywhere. Fast and easy, setup. Sleek design with high capacity, 3-year manufacturer's limited warranty.",
     categorySlug: 'electronics',
-    imageUrl: 'https://fakestoreapi.com/img/61mtL65D4cL._AC_SX679_.jpg',
+    imageUrl: 'https://fakestoreapi.com/img/61mtL65D4cL._AC_SX679_t.png',
     rate: 4.8,
     count: 400,
     isFeatured: true,
@@ -241,7 +241,7 @@ const RAW_PRODUCTS: Array<{
     description:
       '21.5 inches Full HD (1920 x 1080) widescreen IPS display and Radeon free Sync technology. Zero-frame design | ultra-thin | 4ms response time | IPS panel.',
     categorySlug: 'electronics',
-    imageUrl: 'https://fakestoreapi.com/img/81QpkIctqPL._AC_SX679_.jpg',
+    imageUrl: 'https://fakestoreapi.com/img/81QpkIctqPL._AC_SX679_t.png',
     rate: 2.9,
     count: 250,
     specs: { Resolution: '1920 x 1080', Panel: '21.5" IPS', RefreshRate: '75 Hz' },
@@ -254,7 +254,7 @@ const RAW_PRODUCTS: Array<{
     description:
       '49 inch super ultrawide 32:9 curved gaming monitor with dual 27 inch screen side by side. Quantum Dot (QLED) technology, HDR support and factory calibration.',
     categorySlug: 'electronics',
-    imageUrl: 'https://fakestoreapi.com/img/81Zt42ioCgL._AC_SX679_.jpg',
+    imageUrl: 'https://fakestoreapi.com/img/81Zt42ioCgL._AC_SX679_t.png',
     rate: 2.2,
     count: 140,
     isFeatured: true,
@@ -267,7 +267,7 @@ const RAW_PRODUCTS: Array<{
     description:
       'Note: The Jackets is US standard size. Material: 100% Polyester; Detachable Liner Fabric: Warm Fleece. Detachable Functional Liner: Skin Friendly, Lightweigt and Warm.',
     categorySlug: 'womens-clothing',
-    imageUrl: 'https://fakestoreapi.com/img/51Y5NI-I5jL._AC_UX679_.jpg',
+    imageUrl: 'https://fakestoreapi.com/img/51Y5NI-I5jL._AC_UX679_t.png',
     rate: 2.6,
     count: 235,
     specs: { Shell: '100% Polyester', Liner: 'Detachable Fleece' },
@@ -280,7 +280,7 @@ const RAW_PRODUCTS: Array<{
     description:
       '100% POLYURETHANE (shell) 100% POLYESTER (lining). Faux leather material for style and comfort. 2 pockets on front, 2-For-One hooded denim style faux leather jacket.',
     categorySlug: 'womens-clothing',
-    imageUrl: 'https://fakestoreapi.com/img/81XH0e8fefL._AC_UY879_.jpg',
+    imageUrl: 'https://fakestoreapi.com/img/81XH0e8fefL._AC_UY879_t.png',
     rate: 2.9,
     count: 340,
     specs: { Material: 'Faux Leather', Hood: 'Removable' },
@@ -292,7 +292,7 @@ const RAW_PRODUCTS: Array<{
     description:
       'Lightweight perfet for trip or casual wear. Long sleeve with hooded, adjustable drawstring waist design. Button and zipper front closure raincoat.',
     categorySlug: 'womens-clothing',
-    imageUrl: 'https://fakestoreapi.com/img/71HblAHs5xL._AC_UY879_-2.jpg',
+    imageUrl: 'https://fakestoreapi.com/img/71HblAHs5xL._AC_UY879_-2t.png',
     rate: 3.8,
     count: 679,
     specs: { Weatherproof: 'Water-Resistant', Fit: 'Drawstring Waist' },
@@ -304,7 +304,7 @@ const RAW_PRODUCTS: Array<{
     description:
       '95% RAYON 5% SPANDEX. Lightweight fabric with great stretch for comfort. Ribbed on sleeves and neckline, double stitching on bottom hem.',
     categorySlug: 'womens-clothing',
-    imageUrl: 'https://fakestoreapi.com/img/71z3kpMAYsL._AC_UY879_.jpg',
+    imageUrl: 'https://fakestoreapi.com/img/71z3kpMAYsL._AC_UY879_t.png',
     rate: 4.7,
     count: 130,
     specs: { Material: '95% Rayon, 5% Spandex', Neckline: 'Boat Neck' },
@@ -316,7 +316,7 @@ const RAW_PRODUCTS: Array<{
     description:
       '100% Polyester, Machine wash, Lightweight, roomy and highly breathable with moisture wicking fabric which helps to keep moisture away.',
     categorySlug: 'womens-clothing',
-    imageUrl: 'https://fakestoreapi.com/img/51eg55uWmdL._AC_UX679_.jpg',
+    imageUrl: 'https://fakestoreapi.com/img/51eg55uWmdL._AC_UX679_t.png',
     rate: 4.5,
     count: 146,
     specs: { Material: '100% Moisture-Wicking Polyester', Care: 'Machine Wash' },
@@ -328,7 +328,7 @@ const RAW_PRODUCTS: Array<{
     description:
       '95% Cotton, 5% Spandex. Features: Casual, Short Sleeve, Letter Print, V-Neck, Fashion Tees.',
     categorySlug: 'womens-clothing',
-    imageUrl: 'https://fakestoreapi.com/img/61pHAEJ4NML._AC_UX679_.jpg',
+    imageUrl: 'https://fakestoreapi.com/img/61pHAEJ4NML._AC_UX679_t.png',
     rate: 3.6,
     count: 145,
     specs: { Material: '95% Cotton, 5% Spandex', Sleeve: 'Short Sleeve' },

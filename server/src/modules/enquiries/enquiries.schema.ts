@@ -50,3 +50,15 @@ export const createEnquirySchema = z
   });
 
 export type CreateEnquiryBody = z.infer<typeof createEnquirySchema>;
+
+export const trackEnquiryParamsSchema = z.object({
+  referenceId: z
+    .string()
+    .trim()
+    .min(4, 'Valid reference ID is required')
+    .max(40),
+});
+
+export const trackEnquiryQuerySchema = z.object({
+  email: z.string().trim().email('Valid email address is required').max(160),
+});

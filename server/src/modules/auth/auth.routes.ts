@@ -1,11 +1,12 @@
 import { Router } from 'express';
-import { requireAuth } from '../../middleware/auth';
+import { optionalAuth, requireAuth } from '../../middleware/auth';
 import { loginRateLimiter } from '../../middleware/rateLimit';
 import { validate } from '../../middleware/validate';
 import {
   loginHandler,
   logoutHandler,
   meHandler,
+  sessionHandler,
 } from './auth.controller';
 import { loginBodySchema } from './auth.schema';
 
@@ -18,6 +19,7 @@ router.post(
   loginHandler
 );
 router.post('/logout', logoutHandler);
+router.get('/session', optionalAuth, sessionHandler);
 router.get('/me', requireAuth, meHandler);
 
 export const authRouter = router;

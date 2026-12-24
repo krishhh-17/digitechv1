@@ -8,6 +8,7 @@ import {
   LogOut,
   Menu,
   Package,
+  Users,
   X,
 } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
@@ -17,6 +18,7 @@ const ADMIN_NAV_ITEMS = [
   { to: '/admin/products', label: 'Products', icon: Package, end: false },
   { to: '/admin/categories', label: 'Categories', icon: FolderTree, end: false },
   { to: '/admin/enquiries', label: 'Enquiries', icon: Inbox, end: false },
+  { to: '/admin/users', label: 'Users', icon: Users, end: false },
 ];
 
 export function AdminLayout() {

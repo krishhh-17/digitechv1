@@ -1,7 +1,48 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FOOTER_COLUMNS } from '../../data/navigation';
+import { getCategorySummaries } from '../../services/productService';
+import type { CategorySummary } from '../../types/store';
 
 export function Footer() {
+  const [liveCategories, setLiveCategories] = useState<CategorySummary[] | null>(
+    null
+  );
+
+  useEffect(() => {
+    let active = true;
+    getCategorySummaries()
+      .then((list) => {
+        if (active) setLiveCategories(list);
+      })
+      .catch(() => {
+        // Keep static footer fallback on transient errors
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const resolvedColumns = FOOTER_COLUMNS.map((column) => {
+    if (
+      column.title === 'Catalogue' &&
+      liveCategories &&
+      liveCategories.length > 0
+    ) {
+      return {
+        ...column,
+        links: [
+          { label: 'All products', to: '/products' },
+          ...liveCategories.map((cat) => ({
+            label: cat.name,
+            to: `/products?category=${encodeURIComponent(cat.slug)}`,
+          })),
+        ],
+      };
+    }
+    return column;
+  });
+
   return (
     <footer className="border-t border-[#E2E8F0] bg-[#0F172A] text-white">
       <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-10 px-5 py-16 sm:px-8 md:grid-cols-12">
@@ -21,7 +62,7 @@ export function Footer() {
         </div>
 
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
-          {FOOTER_COLUMNS.map((column) => (
+          {resolvedColumns.map((column) => (
             <div key={column.title}>
               <h3 className="text-sm font-semibold text-white">
                 {column.title}

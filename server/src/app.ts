@@ -32,6 +32,43 @@ export function createApp(): Express {
   app.use(express.urlencoded({ extended: true }));
   app.use(cookieParser());
 
+  // Root & health aliases for platform probes / local diagnostics
+  app.get('/', (_req, res) => {
+    res.status(200).json({
+      name: 'DigiTech API',
+      version: 'v1',
+      status: 'ok',
+      baseUrl: '/api/v1',
+      endpoints: {
+        health: '/api/v1/health',
+        products: '/api/v1/products',
+        categories: '/api/v1/categories',
+        enquiries: '/api/v1/enquiries',
+        auth: '/api/v1/auth',
+        admin: '/api/v1/admin',
+        uploads: '/api/v1/admin/uploads',
+      },
+    });
+  });
+
+  app.get('/api/v1', (_req, res) => {
+    res.status(200).json({
+      name: 'DigiTech API',
+      version: 'v1',
+      endpoints: {
+        health: '/api/v1/health',
+        products: '/api/v1/products',
+        categories: '/api/v1/categories',
+        enquiries: '/api/v1/enquiries',
+        auth: '/api/v1/auth',
+        admin: '/api/v1/admin',
+        uploads: '/api/v1/admin/uploads',
+      },
+    });
+  });
+
+  app.use('/health', healthRouter);
+
   // Public API v1 routes
   app.use('/api/v1/health', healthRouter);
   app.use('/api/v1/categories', categoriesRouter);

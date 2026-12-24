@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AlertCircle, Download, Search, X } from 'lucide-react';
+import { AlertCircle, Download, Search, Trash2, X } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import {
+  deleteAdminEnquiry,
   exportAdminEnquiriesCsv,
   getAdminEnquiries,
   getAdminEnquiryById,
+  getAdminUsers,
   updateAdminEnquiry,
 } from '../../services/adminService';
 import type {
   AdminEnquiry,
+  AdminStaffUser,
   EnquiryStatus,
   PaginationMeta,
 } from '../../types/store';
@@ -73,12 +76,22 @@ export function AdminEnquiriesPage() {
   const [selectedEnquiry, setSelectedEnquiry] = useState<AdminEnquiry | null>(
     null
   );
+  const [staffUsers, setStaffUsers] = useState<AdminStaffUser[]>([]);
   const [detailLoading, setDetailLoading] = useState(false);
   const [editStatus, setEditStatus] = useState<EnquiryStatus>('new');
   const [editQuotedAmount, setEditQuotedAmount] = useState('');
+  const [editAssignedTo, setEditAssignedTo] = useState('');
   const [newNote, setNewNote] = useState('');
   const [savingDetail, setSavingDetail] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getAdminUsers()
+      .then(setStaffUsers)
+      .catch(() => {
+        // Optional assignee list
+      });
+  }, []);
 
   const loadEnquiries = useCallback(async () => {
     setLoading(true);
@@ -119,6 +132,13 @@ export function AdminEnquiriesPage() {
             ? String(detail.quotedAmount)
             : ''
         );
+        const assigneeId =
+          detail.assignedTo && typeof detail.assignedTo === 'object'
+            ? detail.assignedTo._id
+            : typeof detail.assignedTo === 'string'
+              ? detail.assignedTo
+              : '';
+        setEditAssignedTo(assigneeId);
         setNewNote('');
       } catch (err) {
         setDetailError(
@@ -167,6 +187,7 @@ export function AdminEnquiriesPage() {
       const updated = await updateAdminEnquiry(selectedEnquiry._id, {
         status: editStatus,
         quotedAmount: parsedQuote,
+        assignedTo: editAssignedTo || null,
         internalNote: newNote.trim() || undefined,
       });
       setSelectedEnquiry(updated);
@@ -180,6 +201,24 @@ export function AdminEnquiriesPage() {
       );
     } finally {
       setSavingDetail(false);
+    }
+  };
+
+  const handleDeleteEnquiry = async (enq: AdminEnquiry) => {
+    if (!isAdmin) return;
+    if (!window.confirm(`Delete enquiry "${enq.referenceId}" permanently?`)) {
+      return;
+    }
+    setDetailError(null);
+    setError(null);
+    try {
+      await deleteAdminEnquiry(enq._id);
+      if (selectedEnquiry?._id === enq._id) closeDetail();
+      await loadEnquiries();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Could not delete enquiry.'
+      );
     }
   };
 
@@ -598,6 +637,28 @@ export function AdminEnquiriesPage() {
 
                     <div>
                       <label
+                        htmlFor="enq-detail-assignee"
+                        className="mb-1 block text-xs font-medium text-[#334155]"
+                      >
+                        Assign to staff
+                      </label>
+                      <select
+                        id="enq-detail-assignee"
+                        value={editAssignedTo}
+                        onChange={(e) => setEditAssignedTo(e.target.value)}
+                        className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus:border-[#0070B8] focus:outline-none"
+                      >
+                        <option value="">Unassigned</option>
+                        {staffUsers.map((u) => (
+                          <option key={u._id} value={u._id}>
+                            {u.name} ({u.role})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
                         htmlFor="enq-detail-note"
                         className="mb-1 block text-xs font-medium text-[#334155]"
                       >
@@ -613,14 +674,28 @@ export function AdminEnquiriesPage() {
                       />
                     </div>
 
-                    <Button
-                      type="submit"
-                      size="sm"
-                      disabled={savingDetail}
-                      className="w-full"
-                    >
-                      {savingDetail ? 'Saving update…' : 'Update enquiry'}
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="submit"
+                        size="sm"
+                        disabled={savingDetail}
+                        className="flex-1"
+                      >
+                        {savingDetail ? 'Saving update…' : 'Update enquiry'}
+                      </Button>
+                      {isAdmin && (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => void handleDeleteEnquiry(selectedEnquiry)}
+                          className="border-red-200 text-red-700 hover:bg-red-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Delete</span>
+                        </Button>
+                      )}
+                    </div>
                   </form>
 
                   {selectedEnquiry.internalNotes?.length > 0 && (

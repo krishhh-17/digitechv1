@@ -67,6 +67,23 @@ export function logoutHandler(_req: Request, res: Response): void {
   res.status(200).json({ ok: true });
 }
 
+export async function sessionHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.user) {
+      res.status(200).json({ authenticated: false, user: null });
+      return;
+    }
+    const user = await getUserProfile(req.user.id);
+    res.status(200).json({ authenticated: true, user });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function meHandler(
   req: Request,
   res: Response,

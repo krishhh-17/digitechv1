@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../../middleware/auth';
+import { requireAuth, requireRole } from '../../middleware/auth';
 import { uploadSingleImage } from '../../middleware/upload';
 import {
   deleteImageHandler,
@@ -8,7 +8,7 @@ import {
 
 const router = Router();
 
-router.use(requireAuth);
+router.use(requireAuth, requireRole('admin', 'editor'));
 
 router.post('/image', uploadSingleImage, uploadImageHandler);
 router.delete('/image', deleteImageHandler);

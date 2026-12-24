@@ -134,3 +134,30 @@ export type AdminExportEnquiriesQuery = z.infer<
   typeof adminExportEnquiriesQuerySchema
 >;
 export type AdminUpdateEnquiryBody = z.infer<typeof adminUpdateEnquirySchema>;
+
+export const USER_ROLES = ['admin', 'editor'] as const;
+
+export const adminCreateUserSchema = z.object({
+  name: z.string().trim().min(2, 'Name is required').max(120),
+  email: z.string().trim().email('Valid email address is required').max(160),
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .max(128),
+  role: z.enum(USER_ROLES).optional().default('editor'),
+  isActive: z.boolean().optional().default(true),
+});
+
+export const adminUpdateUserSchema = z.object({
+  name: z.string().trim().min(2, 'Name is required').max(120).optional(),
+  role: z.enum(USER_ROLES).optional(),
+  isActive: z.boolean().optional(),
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .max(128)
+    .optional(),
+});
+
+export type AdminCreateUserBody = z.infer<typeof adminCreateUserSchema>;
+export type AdminUpdateUserBody = z.infer<typeof adminUpdateUserSchema>;

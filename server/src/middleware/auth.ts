@@ -96,6 +96,42 @@ export async function requireAuth(
   }
 }
 
+export async function optionalAuth(
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const token = extractToken(req);
+    if (!token) {
+      next();
+      return;
+    }
+
+    const payload = jwt.verify(token, env.JWT_SECRET) as JwtPayloadShape;
+    if (!payload.sub || !Types.ObjectId.isValid(payload.sub)) {
+      next();
+      return;
+    }
+
+    const user = await User.findById(payload.sub)
+      .select('name email role isActive')
+      .lean();
+
+    if (user && user.isActive === true) {
+      req.user = {
+        id: String(user._id),
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      };
+    }
+  } catch {
+    // Treat invalid/expired token as anonymous session
+  }
+  next();
+}
+
 export function requireRole(...roles: UserRole[]) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     if (!req.user) {

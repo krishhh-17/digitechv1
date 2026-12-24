@@ -76,6 +76,7 @@ export interface EnquirySubmission {
   items: CartItem[];
   totalAmount: number;
   status?: EnquiryStatus;
+  quotedAmount?: number | null;
 }
 
 export interface ToastMessage {
@@ -142,6 +143,19 @@ export interface CreateEnquiryResponse {
   };
 }
 
+export interface TrackedEnquiryResponse {
+  enquiry: {
+    referenceId: string;
+    status: EnquiryStatus;
+    requestType: EnquiryType;
+    totalAmount: number;
+    quotedAmount: number | null;
+    itemCount: number;
+    createdAt: string;
+    updatedAt: string;
+  };
+}
+
 export type UserRole = 'admin' | 'editor';
 
 export interface AdminUser {
@@ -150,6 +164,29 @@ export interface AdminUser {
   email: string;
   role: UserRole;
   lastLoginAt?: string;
+}
+
+export interface AdminStaffUser extends AdminUser {
+  _id: string;
+  isActive: boolean;
+  lastLoginAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface AdminCreateUserPayload {
+  name: string;
+  email: string;
+  password: string;
+  role: UserRole;
+  isActive?: boolean;
+}
+
+export interface AdminUpdateUserPayload {
+  name?: string;
+  role?: UserRole;
+  isActive?: boolean;
+  password?: string;
 }
 
 export interface CloudinaryUploadResult {
