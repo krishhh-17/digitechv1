@@ -41,9 +41,6 @@ export function ComparePage() {
           <h1 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
             Compare products
           </h1>
-          <p className="mt-2 max-w-2xl text-[15px] text-[#475569]">
-            Inspect up to three items side by side from the DigiTech catalogue.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -58,7 +55,10 @@ export function ComparePage() {
                 <option value="">Select item to add…</option>
                 {availableToAdd.map((product) => (
                   <option key={product.id} value={product.id}>
-                    {product.title.slice(0, 44)} ({formatCurrency(product.price)})
+                    {product.title.length > 42
+                      ? `${product.title.slice(0, 42).trimEnd()}…`
+                      : product.title}{' '}
+                    ({formatCurrency(product.price)})
                   </option>
                 ))}
               </select>
@@ -131,10 +131,17 @@ export function ComparePage() {
                     </Link>
                     <Button
                       size="sm"
+                      disabled={
+                        typeof product.stockQty === 'number' &&
+                        product.stockQty <= 0
+                      }
                       className="mt-3"
                       onClick={() => addToCart(product, 1)}
                     >
-                      Add to cart
+                      {typeof product.stockQty === 'number' &&
+                      product.stockQty <= 0
+                        ? 'Out of stock'
+                        : 'Add to cart'}
                     </Button>
                   </th>
                 ))}
@@ -165,6 +172,18 @@ export function ComparePage() {
                     className="py-4 pr-6 text-base font-semibold tabular-nums text-[#0F172A]"
                   >
                     {formatCurrency(p.price)}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <td className="py-4 pr-4 text-[#64748B]">Stock</td>
+                {compareItems.map((p) => (
+                  <td key={p.id} className="py-4 pr-6 text-[#0F172A]">
+                    {typeof p.stockQty === 'number'
+                      ? p.stockQty > 0
+                        ? `${p.stockQty} in stock`
+                        : 'Out of stock'
+                      : '—'}
                   </td>
                 ))}
               </tr>

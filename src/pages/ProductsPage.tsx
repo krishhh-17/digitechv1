@@ -25,31 +25,34 @@ import { Button } from '../components/ui/Button';
 export function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { wishlistIds } = useStore();
-  const { products, categories, loading, error, reload } = useProducts();
+  const { products, categorySummaries, loading, error, reload } = useProducts();
 
-  const [filters, setFilters] = useState<FilterState>({
-    search: searchParams.get('search') ?? '',
-    category: searchParams.get('category') ?? '',
-    minPrice: searchParams.get('minPrice') ?? '',
-    maxPrice: searchParams.get('maxPrice') ?? '',
-    minRating: Number(searchParams.get('minRating') ?? 0),
-    sortBy: (searchParams.get('sort') as SortOption) || 'default',
-    savedOnly: searchParams.get('saved') === 'true',
+  const [filters, setFilters] = useState<FilterState>(() => {
+    const parsedRating = Number(searchParams.get('minRating') ?? 0);
+    return {
+      search: searchParams.get('search') ?? '',
+      category: searchParams.get('category') ?? '',
+      minPrice: searchParams.get('minPrice') ?? '',
+      maxPrice: searchParams.get('maxPrice') ?? '',
+      minRating: Number.isFinite(parsedRating) ? parsedRating : 0,
+      sortBy: (searchParams.get('sort') as SortOption) || 'default',
+      savedOnly: searchParams.get('saved') === 'true',
+    };
   });
 
   const [showFiltersMobile, setShowFiltersMobile] = useState(false);
 
   useEffect(() => {
-    setFilters((prev) => ({
-      ...prev,
+    const parsedRating = Number(searchParams.get('minRating') ?? 0);
+    setFilters({
       search: searchParams.get('search') ?? '',
       category: searchParams.get('category') ?? '',
       minPrice: searchParams.get('minPrice') ?? '',
       maxPrice: searchParams.get('maxPrice') ?? '',
-      minRating: Number(searchParams.get('minRating') ?? prev.minRating ?? 0),
+      minRating: Number.isFinite(parsedRating) ? parsedRating : 0,
       sortBy: (searchParams.get('sort') as SortOption) || 'default',
       savedOnly: searchParams.get('saved') === 'true',
-    }));
+    });
   }, [searchParams]);
 
   const updateFilter = <K extends keyof FilterState>(
@@ -101,13 +104,11 @@ export function ProductsPage() {
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
             {filters.category
-              ? formatCategoryLabel(filters.category)
+              ? categorySummaries.find(
+                  (c) => c.slug.toLowerCase() === filters.category.toLowerCase()
+                )?.name ?? formatCategoryLabel(filters.category)
               : 'All products'}
           </h1>
-          <p className="mt-2 text-[15px] text-[#475569]">
-            Active listings from the DigiTech catalogue. Filter by category,
-            price, or rating.
-          </p>
         </div>
         <p className="text-sm font-medium tabular-nums text-[#475569]">
           {loading
@@ -177,24 +178,27 @@ export function ProductsPage() {
                     {products.length}
                   </span>
                 </button>
-                {categories.map((cat) => {
-                  const count = products.filter(
-                    (p) => p.category.toLowerCase() === cat.toLowerCase()
-                  ).length;
+                {categorySummaries.map((cat) => {
+                  const count =
+                    typeof cat.productCount === 'number'
+                      ? cat.productCount
+                      : products.filter(
+                          (p) => p.category.toLowerCase() === cat.slug.toLowerCase()
+                        ).length;
                   const active =
-                    filters.category.toLowerCase() === cat.toLowerCase();
+                    filters.category.toLowerCase() === cat.slug.toLowerCase();
                   return (
                     <button
-                      key={cat}
+                      key={cat._id}
                       type="button"
-                      onClick={() => updateFilter('category', cat)}
+                      onClick={() => updateFilter('category', cat.slug)}
                       className={`flex items-center justify-between rounded-md px-2.5 py-2 text-left text-sm transition-colors cursor-pointer ${
                         active
                           ? 'bg-[#EEF6FC] font-medium text-[#0070B8]'
                           : 'text-[#334155] hover:bg-[#F5F7FA]'
                       }`}
                     >
-                      <span>{formatCategoryLabel(cat)}</span>
+                      <span>{cat.name}</span>
                       <span className="tabular-nums text-[#64748B]">
                         {count}
                       </span>

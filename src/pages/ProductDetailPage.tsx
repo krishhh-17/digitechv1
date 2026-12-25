@@ -112,6 +112,12 @@ export function ProductDetailPage() {
 
   const compared = isInCompare(product.id);
   const saved = isInWishlist(product.id);
+  const maxQty =
+    typeof product.stockQty === 'number' && product.stockQty > 0
+      ? Math.min(999, product.stockQty)
+      : 999;
+  const outOfStock =
+    typeof product.stockQty === 'number' && product.stockQty <= 0;
   const activeImage = selectedImageUrl || product.image;
 
   return (
@@ -219,9 +225,10 @@ export function ProductDetailPage() {
               </span>
               <button
                 type="button"
-                onClick={() => setQuantity((q) => Math.min(999, q + 1))}
+                disabled={outOfStock || quantity >= maxQty}
+                onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
                 aria-label="Increase quantity"
-                className="inline-flex h-full w-11 items-center justify-center text-[#334155] hover:bg-[#F5F7FA] cursor-pointer"
+                className="inline-flex h-full w-11 items-center justify-center text-[#334155] hover:bg-[#F5F7FA] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -229,10 +236,11 @@ export function ProductDetailPage() {
 
             <Button
               size="lg"
+              disabled={outOfStock}
               onClick={() => addToCart(product, quantity)}
               className="min-w-[160px] flex-1"
             >
-              Add to cart
+              {outOfStock ? 'Out of stock' : 'Add to cart'}
             </Button>
 
             <button
@@ -280,7 +288,9 @@ export function ProductDetailPage() {
                     key={label}
                     className="grid grid-cols-3 gap-4 px-4 py-3 text-sm"
                   >
-                    <dt className="font-medium text-[#475569]">{label}</dt>
+                    <dt className="font-medium text-[#475569]">
+                      {label.replace(/([a-z])([A-Z])/g, '$1 $2')}
+                    </dt>
                     <dd className="col-span-2 text-[#0F172A]">{value}</dd>
                   </div>
                 ))}
