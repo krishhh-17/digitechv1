@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+  Activity,
+  CreditCard,
   ExternalLink,
+  FileText,
   FolderTree,
   Inbox,
   LayoutDashboard,
@@ -18,7 +21,10 @@ const ADMIN_NAV_ITEMS = [
   { to: '/admin/products', label: 'Products', icon: Package, end: false },
   { to: '/admin/categories', label: 'Categories', icon: FolderTree, end: false },
   { to: '/admin/enquiries', label: 'Enquiries', icon: Inbox, end: false },
+  { to: '/admin/payments', label: 'Payments', icon: CreditCard, end: false },
+  { to: '/admin/pages', label: 'Pages (CMS)', icon: FileText, end: false },
   { to: '/admin/users', label: 'Users', icon: Users, end: false },
+  { to: '/admin/diagnostics', label: 'Diagnostics', icon: Activity, end: false },
 ];
 
 export function AdminLayout() {
@@ -57,7 +63,7 @@ export function AdminLayout() {
   return (
     <div className="flex min-h-screen bg-[#F5F7FA] text-[#111827]">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-[#E2E8F0] bg-white lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-[#E2E8F0] bg-white lg:flex">
         <div className="flex h-16 items-center justify-between border-b border-[#E2E8F0] px-5">
           <Link
             to="/admin"
