@@ -116,6 +116,17 @@ export function AdminProductFormPage() {
   const handleAddManualUrl = () => {
     const trimmed = manualImageUrl.trim();
     if (!trimmed || images.length >= 5) return;
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        setError('Image URL must start with http:// or https://');
+        return;
+      }
+    } catch {
+      setError('Enter a valid image URL starting with https://');
+      return;
+    }
+    setError(null);
     setImages((prev) => [
       ...prev,
       {

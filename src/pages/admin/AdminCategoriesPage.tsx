@@ -189,10 +189,6 @@ export function AdminCategoriesPage() {
         <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F172A]">
           Categories
         </h1>
-        <p className="mt-1 text-sm text-[#475569]">
-          Organize storefront groups, sort order, and category thumbnails.
-          {!isAdmin && ' View-only access for editor accounts.'}
-        </p>
       </div>
 
       {actionError && (
@@ -461,9 +457,11 @@ export function AdminCategoriesPage() {
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
                       disabled={uploadingThumb}
-                      onChange={(e) =>
-                        void handleThumbUpload(e.target.files?.[0])
-                      }
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        void handleThumbUpload(file);
+                      }}
                       className="sr-only"
                     />
                   </label>

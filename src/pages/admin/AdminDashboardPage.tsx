@@ -89,9 +89,6 @@ export function AdminDashboardPage() {
           <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F172A]">
             Overview
           </h1>
-          <p className="mt-1 text-sm text-[#475569]">
-            Live catalogue inventory and quotation pipeline summary.
-          </p>
         </div>
         <div className="flex gap-2">
           <ButtonLink to="/admin/products/new" size="sm">
@@ -103,7 +100,7 @@ export function AdminDashboardPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <div className="rounded-lg border border-[#E2E8F0] bg-white p-5">
           <p className="text-xs font-medium uppercase tracking-wide text-[#64748B]">
             Active products
@@ -151,6 +148,21 @@ export function AdminDashboardPage() {
             {kpis.quotedEnquiries} quoted enquiries
           </p>
         </div>
+
+        <Link
+          to="/admin/payments"
+          className="rounded-lg border border-[#E2E8F0] bg-white p-5 transition-colors hover:border-[#0070B8]"
+        >
+          <p className="text-xs font-medium uppercase tracking-wide text-[#64748B]">
+            Captured payments
+          </p>
+          <p className="mt-2 font-display text-3xl font-bold tabular-nums text-emerald-700">
+            {formatCurrency(kpis.paidRevenue ?? 0)}
+          </p>
+          <p className="mt-1 text-xs tabular-nums text-[#475569]">
+            {kpis.paidPaymentsCount ?? 0} captured payments
+          </p>
+        </Link>
       </div>
 
       <div className="rounded-lg border border-[#E2E8F0] bg-white p-6">

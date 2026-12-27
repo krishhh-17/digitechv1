@@ -103,7 +103,11 @@ export function AdminProductsPage() {
     setBusyId(product._id);
     try {
       await deleteAdminProduct(product._id);
-      await loadProducts();
+      if (products.length === 1 && page > 1) {
+        setPage((p) => Math.max(1, p - 1));
+      } else {
+        await loadProducts();
+      }
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : 'Could not delete product.'
@@ -137,9 +141,6 @@ export function AdminProductsPage() {
           <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F172A]">
             Products
           </h1>
-          <p className="mt-1 text-sm text-[#475569]">
-            Manage active and draft items across the DigiTech catalogue.
-          </p>
         </div>
         <ButtonLink to="/admin/products/new" size="md">
           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -273,7 +274,7 @@ export function AdminProductsPage() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 tabular-nums text-[#475569]">
+                      <td className="px-4 py-3 whitespace-nowrap tabular-nums text-[#475569]">
                         {product.sku}
                       </td>
                       <td className="px-4 py-3 text-[#475569]">
