@@ -14,6 +14,7 @@ import {
 import type {
   AdminEnquiry,
   AdminStaffUser,
+  EnquiryPaymentStatus,
   EnquiryStatus,
   PaginationMeta,
 } from '../../types/store';
@@ -45,6 +46,14 @@ const STATUS_BADGE: Record<EnquiryStatus, string> = {
   closed: 'bg-slate-100 text-slate-700',
 };
 
+const PAYMENT_STATUS_BADGE: Record<EnquiryPaymentStatus, string> = {
+  unpaid: 'bg-slate-100 text-slate-700',
+  pending: 'bg-amber-50 text-amber-800',
+  paid: 'bg-emerald-50 text-emerald-800',
+  failed: 'bg-red-50 text-red-700',
+  refunded: 'bg-purple-50 text-purple-800',
+};
+
 export function AdminEnquiriesPage() {
   const { isAdmin } = useAdminAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -68,6 +77,13 @@ export function AdminEnquiriesPage() {
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 300);
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    const urlStatus =
+      (searchParams.get('status') as EnquiryStatus | 'all') || 'all';
+    setStatusFilter(urlStatus);
+    setPage(1);
+  }, [searchParams]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -248,10 +264,6 @@ export function AdminEnquiriesPage() {
           <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F172A]">
             Enquiries
           </h1>
-          <p className="mt-1 text-sm text-[#475569]">
-            Review customer quotation requests, update quote totals, and track
-            notes.
-          </p>
         </div>
 
         {isAdmin && (
@@ -370,6 +382,7 @@ export function AdminEnquiriesPage() {
                       <th className="px-4 py-3">Type</th>
                       <th className="px-4 py-3">Total</th>
                       <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3">Payment</th>
                       <th className="px-4 py-3 text-right">Action</th>
                     </tr>
                   </thead>
@@ -410,6 +423,18 @@ export function AdminEnquiriesPage() {
                             >
                               {enq.status}
                             </span>
+                          </td>
+                          <td className="px-4 py-3">
+                            {(() => {
+                              const ps = enq.paymentStatus ?? 'unpaid';
+                              return (
+                                <span
+                                  className={`inline-block rounded px-2 py-0.5 text-xs font-medium capitalize ${PAYMENT_STATUS_BADGE[ps]}`}
+                                >
+                                  {ps}
+                                </span>
+                              );
+                            })()}
                           </td>
                           <td className="px-4 py-3 text-right">
                             <button
@@ -511,6 +536,23 @@ export function AdminEnquiriesPage() {
                           {selectedEnquiry.companyName}
                         </p>
                       )}
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        {(() => {
+                          const ps = selectedEnquiry.paymentStatus ?? 'unpaid';
+                          return (
+                            <span
+                              className={`inline-block rounded px-2 py-0.5 text-[11px] font-medium capitalize ${PAYMENT_STATUS_BADGE[ps]}`}
+                            >
+                              Payment: {ps}
+                            </span>
+                          );
+                        })()}
+                        {selectedEnquiry.paidAt && (
+                          <span className="text-[11px] text-emerald-700">
+                            Paid {new Date(selectedEnquiry.paidAt).toLocaleString()}
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <button
                       type="button"

@@ -149,10 +149,6 @@ export function AdminUsersPage() {
         <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F172A]">
           Staff & users
         </h1>
-        <p className="mt-1 text-sm text-[#475569]">
-          Manage administrator and editor accounts synced with MongoDB.
-          {!isAdmin && ' View-only access for editor accounts.'}
-        </p>
       </div>
 
       {actionError && (
