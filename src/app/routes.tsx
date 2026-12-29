@@ -5,6 +5,8 @@ import { ProductDetailPage } from '../pages/ProductDetailPage';
 import { ComparePage } from '../pages/ComparePage';
 import { EnquiryPage } from '../pages/EnquiryPage';
 import { AboutPage } from '../pages/AboutPage';
+import { CustomerLoginPage } from '../pages/CustomerLoginPage';
+import { CustomerAccountPage } from '../pages/CustomerAccountPage';
 import { AdminGuard } from '../components/admin/AdminGuard';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import { AdminLoginPage } from '../pages/admin/AdminLoginPage';
@@ -17,6 +19,9 @@ import { AdminPaymentsPage } from '../pages/admin/AdminPaymentsPage';
 import { AdminPagesContentPage } from '../pages/admin/AdminPagesContentPage';
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
 import { AdminDiagnosticsPage } from '../pages/admin/AdminDiagnosticsPage';
+import { AdminCrmPipelinePage } from '../pages/admin/AdminCrmPipelinePage';
+import { AdminCrmCustomersPage } from '../pages/admin/AdminCrmCustomersPage';
+import { AdminCrmTasksPage } from '../pages/admin/AdminCrmTasksPage';
 
 export function AppRoutes() {
   return (
@@ -28,6 +33,8 @@ export function AppRoutes() {
       <Route path="/compare" element={<ComparePage />} />
       <Route path="/enquiry" element={<EnquiryPage />} />
       <Route path="/about" element={<AboutPage />} />
+      <Route path="/login" element={<CustomerLoginPage />} />
+      <Route path="/account" element={<CustomerAccountPage />} />
 
       {/* Admin routes */}
       <Route path="/admin/login" element={<AdminLoginPage />} />
@@ -39,6 +46,9 @@ export function AppRoutes() {
           <Route path="products/:id" element={<AdminProductFormPage />} />
           <Route path="categories" element={<AdminCategoriesPage />} />
           <Route path="enquiries" element={<AdminEnquiriesPage />} />
+          <Route path="crm" element={<AdminCrmPipelinePage />} />
+          <Route path="crm/customers" element={<AdminCrmCustomersPage />} />
+          <Route path="crm/tasks" element={<AdminCrmTasksPage />} />
           <Route path="payments" element={<AdminPaymentsPage />} />
           <Route path="pages" element={<AdminPagesContentPage />} />
           <Route path="users" element={<AdminUsersPage />} />

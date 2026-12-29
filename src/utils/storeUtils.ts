@@ -4,6 +4,7 @@ import type {
   PricePreset,
   Product,
   SortOption,
+  SupportedCurrency,
 } from '../types/store';
 
 export const PRICE_PRESETS: PricePreset[] = [
@@ -39,13 +40,70 @@ const CATEGORY_LABELS: Record<string, string> = {
   jewelery: 'Jewelery',
 };
 
-export function formatCurrency(value: number): string {
-  return new Intl.NumberFormat('en-US', {
+export interface CurrencyOption {
+  code: SupportedCurrency;
+  label: string;
+  locale: string;
+  defaultRateFromUsd: number;
+}
+
+export const SUPPORTED_CURRENCIES: CurrencyOption[] = [
+  { code: 'USD', label: 'US Dollar ($)', locale: 'en-US', defaultRateFromUsd: 1 },
+  { code: 'INR', label: 'Indian Rupee (₹)', locale: 'en-IN', defaultRateFromUsd: 84 },
+  { code: 'EUR', label: 'Euro (€)', locale: 'de-DE', defaultRateFromUsd: 0.92 },
+  { code: 'GBP', label: 'British Pound (£)', locale: 'en-GB', defaultRateFromUsd: 0.79 },
+  { code: 'AED', label: 'UAE Dirham (AED)', locale: 'en-AE', defaultRateFromUsd: 3.67 },
+  { code: 'CAD', label: 'Canadian Dollar (CA$)', locale: 'en-CA', defaultRateFromUsd: 1.38 },
+  { code: 'AUD', label: 'Australian Dollar (A$)', locale: 'en-AU', defaultRateFromUsd: 1.53 },
+];
+
+const CURRENCY_LOCALE_MAP: Record<SupportedCurrency, string> = {
+  USD: 'en-US',
+  INR: 'en-IN',
+  EUR: 'de-DE',
+  GBP: 'en-GB',
+  AED: 'en-AE',
+  CAD: 'en-CA',
+  AUD: 'en-AU',
+};
+
+let activeCurrency: SupportedCurrency = 'USD';
+let activeExchangeRate = 1;
+
+export function setActiveCurrency(
+  currency: SupportedCurrency,
+  exchangeRate = 1
+): void {
+  activeCurrency = currency in CURRENCY_LOCALE_MAP ? currency : 'USD';
+  activeExchangeRate =
+    Number.isFinite(exchangeRate) && exchangeRate > 0 ? exchangeRate : 1;
+}
+
+export function getActiveCurrency(): {
+  currency: SupportedCurrency;
+  exchangeRate: number;
+} {
+  return { currency: activeCurrency, exchangeRate: activeExchangeRate };
+}
+
+export function formatCurrency(
+  value: number,
+  overrideCurrency?: SupportedCurrency,
+  overrideRate?: number
+): string {
+  const currency = overrideCurrency ?? activeCurrency;
+  const rate =
+    overrideRate !== undefined && Number.isFinite(overrideRate) && overrideRate > 0
+      ? overrideRate
+      : activeExchangeRate;
+  const converted = value * rate;
+
+  return new Intl.NumberFormat(CURRENCY_LOCALE_MAP[currency] ?? 'en-US', {
     style: 'currency',
-    currency: 'USD',
+    currency,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(value);
+  }).format(converted);
 }
 
 export function formatCategoryLabel(category: string): string {

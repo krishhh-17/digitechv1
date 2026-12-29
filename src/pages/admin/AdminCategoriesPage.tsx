@@ -204,8 +204,8 @@ export function AdminCategoriesPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className={isAdmin ? 'lg:col-span-7' : 'lg:col-span-12'}>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className={isAdmin ? 'lg:col-span-8' : 'lg:col-span-12'}>
           {loading ? (
             <div className="space-y-3 rounded-lg border border-[#E2E8F0] bg-white p-6">
               {Array.from({ length: 4 }).map((_, i) => (
@@ -225,56 +225,55 @@ export function AdminCategoriesPage() {
           ) : (
             <div className="overflow-hidden rounded-lg border border-[#E2E8F0] bg-white">
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[540px] border-collapse text-left text-sm">
+                <table className="w-full min-w-[540px] lg:min-w-0 border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-[#E2E8F0] bg-[#F5F7FA] text-xs font-semibold uppercase tracking-wide text-[#64748B]">
-                      <th className="px-4 py-3">Category</th>
-                      <th className="px-4 py-3">Slug</th>
-                      <th className="px-4 py-3">Order</th>
-                      <th className="px-4 py-3">Products</th>
-                      <th className="px-4 py-3">Status</th>
+                      <th className="px-3 py-3">Category</th>
+                      <th className="px-3 py-3">Slug</th>
+                      <th className="px-3 py-3">Order</th>
+                      <th className="px-3 py-3">Products</th>
+                      <th className="px-3 py-3">Status</th>
                       {isAdmin && (
-                        <th className="px-4 py-3 text-right">Actions</th>
+                        <th className="px-3 py-3 text-right">Actions</th>
                       )}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E2E8F0]">
                     {categories.map((cat) => (
                       <tr key={cat._id} className="hover:bg-[#F5F7FA]/60">
-                        <td className="px-4 py-3 font-medium text-[#0F172A]">
+                        <td className="px-3 py-3 font-medium text-[#0F172A]">
                           <div className="flex items-center gap-2.5">
                             {cat.thumbnail?.url && (
                               <img
                                 src={getOptimizedImageUrl(cat.thumbnail.url, 400)}
                                 alt={cat.name}
-                                className="h-8 w-8 rounded border border-[#E2E8F0] object-cover"
+                                className="h-8 w-8 shrink-0 rounded border border-[#E2E8F0] object-cover"
                               />
                             )}
                             <span>{cat.name}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs text-[#475569]">
+                        <td className="px-3 py-3 whitespace-nowrap font-mono text-xs text-[#475569]">
                           {cat.slug}
                         </td>
-                        <td className="px-4 py-3 tabular-nums text-[#475569]">
+                        <td className="px-3 py-3 tabular-nums text-[#475569]">
                           {cat.sortOrder}
                         </td>
-                        <td className="px-4 py-3 tabular-nums text-[#0F172A]">
+                        <td className="px-3 py-3 tabular-nums text-[#0F172A]">
                           {cat.productCount ?? 0}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-3 py-3">
                           <span
-                            className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                              cat.isActive
-                                ? 'bg-emerald-50 text-emerald-800'
-                                : 'bg-slate-100 text-slate-700'
-                            }`}
+                            className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${cat.isActive
+                              ? 'bg-emerald-50 text-emerald-800'
+                              : 'bg-slate-100 text-slate-700'
+                              }`}
                           >
                             {cat.isActive ? 'Active' : 'Inactive'}
                           </span>
                         </td>
                         {isAdmin && (
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-3 py-3 text-right">
                             <div className="inline-flex items-center gap-2">
                               <button
                                 type="button"
@@ -313,7 +312,7 @@ export function AdminCategoriesPage() {
         </div>
 
         {isAdmin && (
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-4">
             <form
               onSubmit={(e) => void handleSubmit(e)}
               className="space-y-4 rounded-lg border border-[#E2E8F0] bg-white p-6"

@@ -3,6 +3,9 @@ import type { FilterQuery, Types } from 'mongoose';
 import { destroyCloudinaryAsset } from '../../config/cloudinary';
 import { AppError } from '../../middleware/errorHandler';
 import { Category, type CategoryThumbnail } from '../../models/Category';
+import { CrmActivity } from '../../models/CrmActivity';
+import { Customer } from '../../models/Customer';
+import { Deal } from '../../models/Deal';
 import {
   getNextSequence,
   PRODUCT_LEGACY_ID_COUNTER,
@@ -226,12 +229,12 @@ export async function getAdminDashboardData() {
     Enquiry.aggregate<{ _id: EnquiryStatus; count: number }>([
       { $group: { _id: '$status', count: { $sum: 1 } } },
     ]),
-    Enquiry.aggregate<{ _id: null; quotedValue: number }>([
+    Enquiry.aggregate<{ _id: EnquiryStatus; totalValue: number }>([
       { $match: { status: { $in: ['quoted', 'won'] } } },
       {
         $group: {
-          _id: null,
-          quotedValue: {
+          _id: '$status',
+          totalValue: {
             $sum: { $ifNull: ['$quotedAmount', '$totalAmount'] },
           },
         },
@@ -268,8 +271,10 @@ export async function getAdminDashboardData() {
     }
   }
 
-  const quotedValue =
-    Math.round((quotedAggregate[0]?.quotedValue ?? 0) * 100) / 100;
+  const quotedRow = quotedAggregate.find((r) => r._id === 'quoted');
+  const wonRow = quotedAggregate.find((r) => r._id === 'won');
+  const quotedValue = Math.round((quotedRow?.totalValue ?? 0) * 100) / 100;
+  const wonValue = Math.round((wonRow?.totalValue ?? 0) * 100) / 100;
   const paidPaymentsCount = paidPaymentsAggregate[0]?.count ?? 0;
   const paidRevenue =
     Math.round((paidPaymentsAggregate[0]?.totalAmount ?? 0) * 100) / 100;
@@ -284,6 +289,8 @@ export async function getAdminDashboardData() {
       newEnquiries: enquiryBreakdown.new,
       quotedEnquiries: enquiryBreakdown.quoted,
       quotedValue,
+      wonEnquiries: enquiryBreakdown.won,
+      wonValue,
       paidPaymentsCount,
       paidRevenue,
     },
@@ -1028,8 +1035,18 @@ export async function deleteAdminEnquiry(id: string) {
     throw new AppError(404, 'ENQUIRY_NOT_FOUND', 'Enquiry not found');
   }
 
-  // Cascade-delete linked payments so /admin/payments and dashboard stay in sync
-  const deletedPayments = await Payment.deleteMany({ enquiryId: deleted._id });
+  // Cascade-delete linked payments and clear CRM enquiry references
+  const [deletedPayments] = await Promise.all([
+    Payment.deleteMany({ enquiryId: deleted._id }),
+    Deal.updateMany(
+      { enquiryId: deleted._id },
+      { $unset: { enquiryId: 1 } }
+    ),
+    CrmActivity.updateMany(
+      { enquiryId: deleted._id },
+      { $unset: { enquiryId: 1 } }
+    ),
+  ]);
 
   return {
     deleted: true,
@@ -1184,10 +1201,20 @@ export async function deleteAdminUser(id: string, actorId: string) {
     throw new AppError(404, 'USER_NOT_FOUND', 'User not found');
   }
 
-  await Enquiry.updateMany(
-    { assignedTo: deleted._id },
-    { $unset: { assignedTo: 1 } }
-  );
+  await Promise.all([
+    Enquiry.updateMany(
+      { assignedTo: deleted._id },
+      { $unset: { assignedTo: 1 } }
+    ),
+    Customer.updateMany(
+      { ownerId: deleted._id },
+      { $unset: { ownerId: 1 } }
+    ),
+    Deal.updateMany(
+      { ownerId: deleted._id },
+      { $unset: { ownerId: 1 } }
+    ),
+  ]);
 
   return {
     deleted: true,

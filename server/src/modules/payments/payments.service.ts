@@ -10,6 +10,7 @@ import { AppError } from '../../middleware/errorHandler';
 import { Enquiry } from '../../models/Enquiry';
 import { Payment, type PaymentDocument } from '../../models/Payment';
 import { WebhookEvent } from '../../models/WebhookEvent';
+import { recordCrmPaymentEvent } from '../crm/crm.service';
 import type {
   CreatePaymentOrderBody,
   SimulateWebhookBody,
@@ -194,6 +195,22 @@ export async function createPaymentOrder(body: CreatePaymentOrderBody) {
       enquiryId: String(enquiry._id),
     },
   });
+
+  // Mark any superseded 'created' orders for this enquiry with a different amount as failed
+  await Payment.updateMany(
+    {
+      enquiryId: enquiry._id,
+      status: 'created',
+      amountPaise: { $ne: amountPaise },
+    },
+    {
+      $set: {
+        status: 'failed',
+        failureCode: 'AMOUNT_SUPERSEDED',
+        failureDescription: 'Superseded by a newer payment order with updated amount',
+      },
+    }
+  );
 
   const createdPayment = await Payment.create({
     enquiryId: enquiry._id,
@@ -633,6 +650,16 @@ export async function verifyAndProcessWebhook(input: ProcessWebhookInput) {
     await payment.save();
     if (enquiry) {
       await enquiry.save();
+      if (event === 'payment.captured' || event === 'order.paid') {
+        await recordCrmPaymentEvent(
+          enquiry.email,
+          enquiry._id,
+          `Payment captured: ${enquiry.referenceId}`,
+          `Received ${payment.currency} ${payment.amount.toFixed(2)} (${payment.mode} mode) via ${event}.`
+        ).catch((crmErr) => {
+          console.warn('[CRM] Failed to record payment event:', crmErr);
+        });
+      }
     }
 
     await WebhookEvent.updateOne(

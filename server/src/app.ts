@@ -9,6 +9,8 @@ import { adminRouter } from './modules/admin/admin.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { categoriesRouter } from './modules/categories/categories.routes';
 import { contentRouter } from './modules/content/content.routes';
+import { crmRouter } from './modules/crm/crm.routes';
+import { customerAuthRouter } from './modules/customer-auth/customerAuth.routes';
 import { enquiriesRouter } from './modules/enquiries/enquiries.routes';
 import { healthRouter } from './modules/health/health.routes';
 import { paymentsWebhookHandler } from './modules/payments/payments.controller';
@@ -89,11 +91,13 @@ export function createApp(): Express {
   app.use('/api/v1/content', contentRouter);
   app.use('/api/v1/products', productsRouter);
   app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1/customer', customerAuthRouter);
   app.use('/api/v1/enquiries', enquiriesRouter);
   app.use('/api/v1/payments', paymentsRouter);
 
   // Admin API v1 routes
   app.use('/api/v1/admin/uploads', uploadsRouter);
+  app.use('/api/v1/admin/crm', crmRouter);
   app.use('/api/v1/admin', adminRouter);
 
   app.use(notFoundHandler);

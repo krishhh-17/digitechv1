@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Activity,
+  Briefcase,
+  CheckSquare,
+  Contact,
   CreditCard,
   ExternalLink,
   FileText,
@@ -21,6 +24,9 @@ const ADMIN_NAV_ITEMS = [
   { to: '/admin/products', label: 'Products', icon: Package, end: false },
   { to: '/admin/categories', label: 'Categories', icon: FolderTree, end: false },
   { to: '/admin/enquiries', label: 'Enquiries', icon: Inbox, end: false },
+  { to: '/admin/crm', label: 'CRM Pipeline', icon: Briefcase, end: true },
+  { to: '/admin/crm/customers', label: 'Customers', icon: Contact, end: false },
+  { to: '/admin/crm/tasks', label: 'CRM Tasks', icon: CheckSquare, end: false },
   { to: '/admin/payments', label: 'Payments', icon: CreditCard, end: false },
   { to: '/admin/pages', label: 'Pages (CMS)', icon: FileText, end: false },
   { to: '/admin/users', label: 'Users', icon: Users, end: false },

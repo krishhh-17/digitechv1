@@ -7,4 +7,10 @@ coverage/
 .env*
 !.env.example
 .agents/
+.agent/
+.claude/
+skills/
+skills-lock.json
+.firebase/
+firebase-debug.log*
 server/.mongo-data/

@@ -6,6 +6,13 @@ import {
 } from '../../models/SiteContent';
 
 export const updateSiteContentSchema = z.object({
+  settings: z
+    .object({
+      currency: z.enum(['USD', 'INR', 'EUR', 'GBP', 'AED', 'CAD', 'AUD']),
+      exchangeRate: z.coerce.number().positive().max(100000),
+    })
+    .partial()
+    .optional(),
   hero: z
     .object({
       headline: z.string().trim().min(1).max(200),
@@ -61,6 +68,7 @@ export async function getOrCreateSiteContent() {
 
   return {
     content: {
+      settings: { ...DEFAULT_SITE_CONTENT.settings, ...(doc.settings ?? {}) },
       hero: { ...DEFAULT_SITE_CONTENT.hero, ...(doc.hero ?? {}) },
       workflow: { ...DEFAULT_SITE_CONTENT.workflow, ...(doc.workflow ?? {}) },
       about: { ...DEFAULT_SITE_CONTENT.about, ...(doc.about ?? {}) },
@@ -72,6 +80,10 @@ export async function getOrCreateSiteContent() {
 
 export async function updateSiteContent(body: UpdateSiteContentBody) {
   const existing = await getOrCreateSiteContent();
+  const nextSettings = {
+    ...existing.content.settings,
+    ...(body.settings ?? {}),
+  };
   const nextHero = { ...existing.content.hero, ...(body.hero ?? {}) };
   const nextWorkflow = {
     ...existing.content.workflow,
@@ -84,6 +96,7 @@ export async function updateSiteContent(body: UpdateSiteContentBody) {
     { key: 'default' },
     {
       $set: {
+        settings: nextSettings,
         hero: nextHero,
         workflow: nextWorkflow,
         about: nextAbout,
@@ -95,6 +108,7 @@ export async function updateSiteContent(body: UpdateSiteContentBody) {
 
   return {
     content: {
+      settings: updated?.settings ?? nextSettings,
       hero: updated?.hero ?? nextHero,
       workflow: updated?.workflow ?? nextWorkflow,
       about: updated?.about ?? nextAbout,

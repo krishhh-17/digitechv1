@@ -140,11 +140,10 @@ export function AdminPaymentsPage() {
                 setStatusFilter(tab.value);
                 setPage(1);
               }}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
-                active
-                  ? 'bg-[#0070B8] text-white'
-                  : 'bg-white text-[#334155] hover:bg-[#EEF6FC] hover:text-[#0070B8]'
-              }`}
+              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${active
+                ? 'bg-[#0070B8] text-white'
+                : 'bg-white text-[#334155] hover:bg-[#EEF6FC] hover:text-[#0070B8]'
+                }`}
             >
               {tab.label}
             </button>
@@ -200,150 +199,166 @@ export function AdminPaymentsPage() {
       )}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <div
-          className={
+        {(() => {
+          const hasDetail = Boolean(
             selectedPayment || detailLoading || detailError
-              ? 'xl:col-span-7'
-              : 'xl:col-span-12'
-          }
-        >
-          {loading ? (
-            <div className="space-y-3 rounded-lg border border-[#E2E8F0] bg-white p-6">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-12 animate-pulse rounded bg-[#F5F7FA]"
-                />
-              ))}
-            </div>
-          ) : payments.length === 0 ? (
-            <div className="rounded-lg border border-[#E2E8F0] bg-white p-12 text-center">
-              <p className="text-sm text-[#475569]">
-                No payments match the active filters.
-              </p>
-            </div>
-          ) : (
-            <div className="overflow-hidden rounded-lg border border-[#E2E8F0] bg-white">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-[#E2E8F0] bg-[#F5F7FA] text-xs font-semibold uppercase tracking-wide text-[#64748B]">
-                      <th className="px-4 py-3">Reference</th>
-                      <th className="px-4 py-3">Customer</th>
-                      <th className="px-4 py-3">Razorpay IDs</th>
-                      <th className="px-4 py-3">Amount</th>
-                      <th className="px-4 py-3">Mode</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3">Updated</th>
-                      <th className="px-4 py-3 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E2E8F0]">
-                    {payments.map((payment) => {
-                      const isSelected = selectedPayment?._id === payment._id;
-                      return (
-                        <tr
-                          key={payment._id}
-                          className={
-                            isSelected
-                              ? 'bg-[#EEF6FC]/60'
-                              : 'hover:bg-[#F5F7FA]/60'
+          );
+          return (
+            <div className={hasDetail ? 'xl:col-span-7' : 'xl:col-span-12'}>
+              {loading ? (
+                <div className="space-y-3 rounded-lg border border-[#E2E8F0] bg-white p-6">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-12 animate-pulse rounded bg-[#F5F7FA]"
+                    />
+                  ))}
+                </div>
+              ) : payments.length === 0 ? (
+                <div className="rounded-lg border border-[#E2E8F0] bg-white p-12 text-center">
+                  <p className="text-sm text-[#475569]">
+                    No payments match the active filters.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-hidden rounded-lg border border-[#E2E8F0] bg-white">
+                  <div className="overflow-x-auto">
+                    <table
+                      className={`w-full border-collapse text-left text-sm ${
+                        hasDetail ? 'min-w-[520px]' : 'min-w-[760px]'
+                      }`}
+                    >
+                      <thead>
+                        <tr className="border-b border-[#E2E8F0] bg-[#F5F7FA] text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                          <th className="px-4 py-3">Reference</th>
+                          <th className="px-4 py-3">Customer</th>
+                          {!hasDetail && (
+                            <th className="px-4 py-3">Razorpay IDs</th>
+                          )}
+                          <th className="px-4 py-3">Amount</th>
+                          {!hasDetail && <th className="px-4 py-3">Mode</th>}
+                          <th className="px-4 py-3">Status</th>
+                          {!hasDetail && <th className="px-4 py-3">Updated</th>}
+                          <th className="px-4 py-3 text-right">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E2E8F0]">
+                        {payments.map((payment) => {
+                          const isSelected =
+                            selectedPayment?._id === payment._id;
+                          return (
+                            <tr
+                              key={payment._id}
+                              className={
+                                isSelected
+                                  ? 'bg-[#EEF6FC]/60'
+                                  : 'hover:bg-[#F5F7FA]/60'
+                              }
+                            >
+                              <td className="px-4 py-3 whitespace-nowrap font-semibold tabular-nums text-[#0070B8]">
+                                {payment.referenceId}
+                              </td>
+                              <td className="px-4 py-3">
+                                <p className="font-medium text-[#0F172A]">
+                                  {payment.customerName}
+                                </p>
+                                <p className="text-xs text-[#64748B]">
+                                  {payment.customerEmail}
+                                </p>
+                              </td>
+                              {!hasDetail && (
+                                <td className="px-4 py-3 font-mono text-xs text-[#475569]">
+                                  <p>{payment.razorpayOrderId}</p>
+                                  {payment.razorpayPaymentId && (
+                                    <p className="text-[#64748B]">
+                                      {payment.razorpayPaymentId}
+                                    </p>
+                                  )}
+                                </td>
+                              )}
+                              <td className="px-4 py-3 whitespace-nowrap font-semibold tabular-nums text-[#0F172A]">
+                                <span>
+                                  {formatPaymentCurrency(
+                                    payment.amount,
+                                    payment.currency
+                                  )}
+                                </span>
+                                <span className="ml-1.5 text-[11px] font-medium text-[#64748B]">
+                                  {payment.currency}
+                                </span>
+                              </td>
+                              {!hasDetail && (
+                                <td className="px-4 py-3">
+                                  <span
+                                    className={`inline-block rounded px-2 py-0.5 text-xs font-medium capitalize ${MODE_BADGE[payment.mode]}`}
+                                  >
+                                    {payment.mode}
+                                  </span>
+                                </td>
+                              )}
+                              <td className="px-4 py-3">
+                                <span
+                                  className={`inline-block rounded px-2 py-0.5 text-xs font-medium capitalize ${PAYMENT_STATUS_BADGE[payment.status]}`}
+                                >
+                                  {payment.status}
+                                </span>
+                              </td>
+                              {!hasDetail && (
+                                <td className="px-4 py-3 text-xs tabular-nums text-[#64748B]">
+                                  {new Date(payment.updatedAt).toLocaleString()}
+                                </td>
+                              )}
+                              <td className="px-4 py-3 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => void openDetail(payment._id)}
+                                  className="text-xs font-medium text-[#0070B8] hover:text-[#005A94] cursor-pointer"
+                                >
+                                  Inspect
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {pagination.totalPages > 1 && (
+                    <div className="flex items-center justify-between border-t border-[#E2E8F0] px-4 py-3 text-xs text-[#475569]">
+                      <span className="tabular-nums">
+                        Page {pagination.page} of {pagination.totalPages} (
+                        {pagination.total})
+                      </span>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          disabled={pagination.page <= 1}
+                          onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        >
+                          Previous
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          disabled={pagination.page >= pagination.totalPages}
+                          onClick={() =>
+                            setPage((p) =>
+                              Math.min(pagination.totalPages, p + 1)
+                            )
                           }
                         >
-                          <td className="px-4 py-3 font-semibold tabular-nums text-[#0070B8]">
-                            {payment.referenceId}
-                          </td>
-                          <td className="px-4 py-3">
-                            <p className="font-medium text-[#0F172A]">
-                              {payment.customerName}
-                            </p>
-                            <p className="text-xs text-[#64748B]">
-                              {payment.customerEmail}
-                            </p>
-                          </td>
-                          <td className="px-4 py-3 font-mono text-xs text-[#475569]">
-                            <p>{payment.razorpayOrderId}</p>
-                            {payment.razorpayPaymentId && (
-                              <p className="text-[#64748B]">
-                                {payment.razorpayPaymentId}
-                              </p>
-                            )}
-                          </td>
-                          <td className="px-4 py-3 font-semibold tabular-nums text-[#0F172A]">
-                            <span>
-                              {formatPaymentCurrency(
-                                payment.amount,
-                                payment.currency
-                              )}
-                            </span>
-                            <span className="ml-1.5 text-[11px] font-medium text-[#64748B]">
-                              {payment.currency}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span
-                              className={`inline-block rounded px-2 py-0.5 text-xs font-medium capitalize ${MODE_BADGE[payment.mode]}`}
-                            >
-                              {payment.mode}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span
-                              className={`inline-block rounded px-2 py-0.5 text-xs font-medium capitalize ${PAYMENT_STATUS_BADGE[payment.status]}`}
-                            >
-                              {payment.status}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 text-xs tabular-nums text-[#64748B]">
-                            {new Date(payment.updatedAt).toLocaleString()}
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            <button
-                              type="button"
-                              onClick={() => void openDetail(payment._id)}
-                              className="text-xs font-medium text-[#0070B8] hover:text-[#005A94] cursor-pointer"
-                            >
-                              Inspect
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              {pagination.totalPages > 1 && (
-                <div className="flex items-center justify-between border-t border-[#E2E8F0] px-4 py-3 text-xs text-[#475569]">
-                  <span className="tabular-nums">
-                    Page {pagination.page} of {pagination.totalPages} (
-                    {pagination.total})
-                  </span>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={pagination.page <= 1}
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    >
-                      Previous
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={pagination.page >= pagination.totalPages}
-                      onClick={() =>
-                        setPage((p) => Math.min(pagination.totalPages, p + 1))
-                      }
-                    >
-                      Next
-                    </Button>
-                  </div>
+                          Next
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
-          )}
-        </div>
+          );
+        })()}
 
         {(selectedPayment || detailLoading || detailError) && (
           <div className="xl:col-span-5">
@@ -474,24 +489,24 @@ export function AdminPaymentsPage() {
 
                   {(selectedPayment.failureCode ||
                     selectedPayment.failureDescription) && (
-                    <div className="rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-900">
-                      <p className="font-semibold">Failure details</p>
-                      <p className="mt-1">
-                        {selectedPayment.failureCode
-                          ? `${selectedPayment.failureCode}: `
-                          : ''}
-                        {selectedPayment.failureDescription ||
-                          'Payment failed.'}
-                      </p>
-                    </div>
-                  )}
+                      <div className="rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-900">
+                        <p className="font-semibold">Failure details</p>
+                        <p className="mt-1">
+                          {selectedPayment.failureCode
+                            ? `${selectedPayment.failureCode}: `
+                            : ''}
+                          {selectedPayment.failureDescription ||
+                            'Payment failed.'}
+                        </p>
+                      </div>
+                    )}
 
                   <div className="border-t border-[#E2E8F0] pt-4">
                     <h3 className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
                       Webhook audit log ({selectedPayment.webhookEvents?.length ?? 0})
                     </h3>
                     {!selectedPayment.webhookEvents ||
-                    selectedPayment.webhookEvents.length === 0 ? (
+                      selectedPayment.webhookEvents.length === 0 ? (
                       <p className="mt-2 text-xs text-[#64748B]">
                         No webhook events recorded yet for this order.
                       </p>

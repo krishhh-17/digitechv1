@@ -12,6 +12,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { useCustomerAuth } from '../context/CustomerAuthContext';
 import { useStore } from '../context/StoreContext';
 import { submitEnquiry, trackEnquiry } from '../services/enquiryService';
 import {
@@ -94,6 +95,7 @@ function canPayEnquiry(enq: EnquirySubmission): boolean {
 }
 
 export function EnquiryPage() {
+  const { customer } = useCustomerAuth();
   const {
     cart,
     cartSubtotal,
@@ -127,6 +129,17 @@ export function EnquiryPage() {
   }, []);
 
   const [form, setForm] = useState<FormValues>(INITIAL_FORM);
+
+  useEffect(() => {
+    if (!customer) return;
+    setForm((prev) => ({
+      ...prev,
+      fullName: prev.fullName || customer.name,
+      companyName: prev.companyName || customer.companyName,
+      email: prev.email || customer.email,
+      phone: prev.phone || customer.phone,
+    }));
+  }, [customer]);
   const [formErrors, setFormErrors] = useState<
     Partial<Record<keyof FormValues, string>>
   >({});
@@ -561,6 +574,29 @@ export function EnquiryPage() {
           )}
 
           <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
+            {customer ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#0070B8]/20 bg-[#EEF6FC] px-4 py-3 text-xs text-[#0F172A]">
+                <span>
+                  Signed in as <strong>{customer.email}</strong> — details auto-filled from your account.
+                </span>
+                <Link to="/account" className="font-semibold text-[#0070B8] hover:underline">
+                  View my enquiries
+                </Link>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-[#F5F7FA] px-4 py-3 text-xs text-[#475569]">
+                <span>
+                  Sign in to auto-fill your details and track every quote and payment in one place.
+                </span>
+                <Link
+                  to="/login?redirect=/enquiry"
+                  className="font-semibold text-[#0070B8] hover:underline"
+                >
+                  Sign in / Create account
+                </Link>
+              </div>
+            )}
+
             <h2 className="font-display text-lg font-bold text-[#0F172A]">
               Contact details
             </h2>

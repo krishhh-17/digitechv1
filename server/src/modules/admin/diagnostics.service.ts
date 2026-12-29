@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { getDatabaseStatus } from '../../config/db';
-import { env, getCorsOrigins, isCloudinaryConfigured } from '../../config/env';
+import { env, getCorsOrigins, isCloudinaryConfigured, isFirebaseConfigured } from '../../config/env';
 import { getRazorpayConfig } from '../../config/razorpay';
 import { Category } from '../../models/Category';
 import { Enquiry } from '../../models/Enquiry';
@@ -67,6 +67,10 @@ export async function getSystemDiagnostics() {
       hasApiKey: Boolean(env.CLOUDINARY_API_KEY),
       hasApiSecret: Boolean(env.CLOUDINARY_API_SECRET),
     },
+    firebase: {
+      configured: isFirebaseConfigured(),
+      projectId: env.FIREBASE_PROJECT_ID ?? null,
+    },
     razorpay: {
       mode: razorpayConfig.mode,
       configured: razorpayConfig.configured,
@@ -112,6 +116,11 @@ export async function getSystemDiagnostics() {
       { group: 'Admin', method: 'CRUD', path: '/api/v1/admin/categories(/:id)', access: 'GET: all staff · write: admin' },
       { group: 'Admin', method: 'CRUD + CSV', path: '/api/v1/admin/enquiries(/:id|/export)', access: 'admin, editor (CSV/DEL: admin)' },
       { group: 'Admin', method: 'GET', path: '/api/v1/admin/payments(/:id)', access: 'admin, editor' },
+      { group: 'CRM', method: 'GET / POST', path: '/api/v1/admin/crm/overview & /sync', access: 'overview: staff · sync: admin' },
+      { group: 'CRM', method: 'POST', path: '/api/v1/admin/crm/enquiries/:id/convert', access: 'admin, editor' },
+      { group: 'CRM', method: 'CRUD', path: '/api/v1/admin/crm/customers(/:id)', access: 'admin, editor (DELETE: admin)' },
+      { group: 'CRM', method: 'CRUD', path: '/api/v1/admin/crm/deals(/:id)', access: 'admin, editor (DELETE: admin)' },
+      { group: 'CRM', method: 'CRUD', path: '/api/v1/admin/crm/activities(/:id)', access: 'admin, editor (DELETE: admin)' },
       { group: 'Admin', method: 'CRUD', path: '/api/v1/admin/users(/:id)', access: 'GET: all staff · write: admin' },
       { group: 'Uploads', method: 'POST / DELETE', path: '/api/v1/admin/uploads/image', access: 'admin, editor' },
     ],

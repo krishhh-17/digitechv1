@@ -31,9 +31,17 @@ export interface SiteWorkflowContent {
   subheading: string;
 }
 
+export type SupportedCurrency = 'USD' | 'INR' | 'EUR' | 'GBP' | 'AED' | 'CAD' | 'AUD';
+
+export interface SiteSettingsContent {
+  currency: SupportedCurrency;
+  exchangeRate: number;
+}
+
 export interface SiteContentDocument {
   _id: Types.ObjectId;
   key: string;
+  settings: SiteSettingsContent;
   hero: SiteHeroContent;
   workflow: SiteWorkflowContent;
   about: SiteAboutContent;
@@ -43,6 +51,10 @@ export interface SiteContentDocument {
 }
 
 export const DEFAULT_SITE_CONTENT = {
+  settings: {
+    currency: 'USD' as SupportedCurrency,
+    exchangeRate: 1,
+  },
   hero: {
     headline: 'Source and compare catalogue products in one place.',
     subheadline:
@@ -66,15 +78,15 @@ export const DEFAULT_SITE_CONTENT = {
     card2Title: 'Kept in this browser',
     card2Body:
       'Shopping cart quantities, up to three comparison picks, saved items, and submitted reference IDs persist in localStorage between visits.',
-    card3Title: 'Quotation-first workflow',
+    card3Title: 'Quotation & Razorpay checkout',
     card3Body:
-      'Online card payment is intentionally omitted. Enquiries record immutable line-item snapshots for sales review and quote follow-up.',
+      'Enquiries record immutable line-item snapshots for sales review, quote follow-up, and optional Razorpay payment.',
   },
   footer: {
     description:
       'Browse the DigiTech product catalogue, compare up to three items side by side, and submit quotation requests backed by live server-side pricing. Cart and comparison selections stay in this browser until submitted.',
     copyrightText: 'DigiTech Catalogue & Quotation Portal.',
-    tagline: 'Direct quotation requests · No online card checkout',
+    tagline: 'Direct quotation requests · Razorpay checkout supported',
   },
 };
 
@@ -86,6 +98,18 @@ const siteContentSchema = new Schema<SiteContentDocument>(
       unique: true,
       default: 'default',
       index: true,
+    },
+    settings: {
+      currency: {
+        type: String,
+        enum: ['USD', 'INR', 'EUR', 'GBP', 'AED', 'CAD', 'AUD'],
+        default: 'USD',
+      },
+      exchangeRate: {
+        type: Number,
+        default: 1,
+        min: 0.0001,
+      },
     },
     hero: {
       headline: { type: String, required: true, trim: true },

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, Menu, Search, X } from 'lucide-react';
+import { ChevronDown, Menu, Search, User, X } from 'lucide-react';
+import { useCustomerAuth } from '../../context/CustomerAuthContext';
 import { useStore } from '../../context/StoreContext';
 import { PRIMARY_NAV_ITEMS } from '../../data/navigation';
 import { MegaMenu } from './MegaMenu';
@@ -8,6 +9,7 @@ import { MobileNavDrawer } from './MobileNavDrawer';
 
 export function Navbar() {
   const { cartCount, compareItems, openCart } = useStore();
+  const { customer } = useCustomerAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -114,6 +116,14 @@ export function Navbar() {
                 className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white pl-9 pr-3 text-sm text-[#111827] placeholder:text-[#64748B] transition-colors focus:border-[#0070B8] focus:outline-none"
               />
             </form>
+
+            <Link
+              to={customer ? '/account' : '/login'}
+              className="hidden h-10 items-center gap-1.5 rounded-md border border-[#CBD5E1] px-3 text-sm font-medium text-[#334155] transition-colors hover:border-[#0070B8] hover:text-[#0070B8] whitespace-nowrap sm:inline-flex"
+            >
+              <User className="h-4 w-4" aria-hidden="true" />
+              <span>{customer ? customer.name.split(' ')[0] : 'Sign in'}</span>
+            </Link>
 
             <button
               type="button"

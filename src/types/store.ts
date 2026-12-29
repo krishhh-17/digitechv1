@@ -315,6 +315,8 @@ export interface AdminDashboardData {
     newEnquiries: number;
     quotedEnquiries: number;
     quotedValue: number;
+    wonEnquiries?: number;
+    wonValue?: number;
     paidPaymentsCount?: number;
     paidRevenue?: number;
   };
@@ -322,7 +324,157 @@ export interface AdminDashboardData {
   recentEnquiries: AdminEnquiry[];
 }
 
+/* -------------------------------------------------------------------------- */
+/* CRM Types                                                                  */
+/* -------------------------------------------------------------------------- */
+
+export type CrmCustomerStatus = 'lead' | 'active' | 'inactive';
+export type CrmCustomerSource = 'enquiry' | 'manual' | 'import';
+export type CrmDealStage =
+  | 'lead'
+  | 'qualified'
+  | 'proposal'
+  | 'negotiation'
+  | 'won'
+  | 'lost';
+export type CrmActivityType =
+  | 'note'
+  | 'call'
+  | 'email'
+  | 'meeting'
+  | 'status_change'
+  | 'task';
+
+export interface CrmUserRef {
+  _id: string;
+  name: string;
+  email?: string;
+}
+
+export interface CrmCustomer {
+  _id: string;
+  name: string;
+  email: string;
+  phone: string;
+  companyName: string;
+  source: CrmCustomerSource;
+  status: CrmCustomerStatus;
+  tags: string[];
+  owner: CrmUserRef | string | null;
+  lifetimeValue: number;
+  notes: string;
+  lastContactedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CrmDeal {
+  _id: string;
+  title: string;
+  customer: {
+    _id: string;
+    name: string;
+    email?: string;
+    companyName?: string;
+    status?: CrmCustomerStatus;
+  } | string | null;
+  enquiry: string | null;
+  stage: CrmDealStage;
+  value: number;
+  currency: string;
+  probability: number;
+  expectedCloseDate: string | null;
+  owner: CrmUserRef | string | null;
+  lostReason: string;
+  notes: string;
+  position: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CrmActivity {
+  _id: string;
+  customer: {
+    _id: string;
+    name: string;
+    email?: string;
+    companyName?: string;
+  } | string | null;
+  deal: {
+    _id: string;
+    title: string;
+    stage?: CrmDealStage;
+    value?: number;
+  } | string | null;
+  enquiryId: string | null;
+  type: CrmActivityType;
+  subject: string;
+  body: string;
+  dueDate: string | null;
+  completed: boolean;
+  completedAt: string | null;
+  authorId: string | null;
+  authorName: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CrmOverviewData {
+  kpis: {
+    totalCustomers: number;
+    leadCustomers: number;
+    activeCustomers: number;
+    openDealsCount: number;
+    openPipelineValue: number;
+    weightedPipelineValue: number;
+    wonRevenue: number;
+    openTasksCount: number;
+    overdueTasksCount: number;
+  };
+  stages: CrmDealStage[];
+  stageSummary: Record<
+    CrmDealStage,
+    { count: number; totalValue: number; weightedValue: number }
+  >;
+  pipeline: Record<CrmDealStage, CrmDeal[]>;
+}
+
+export interface CrmCustomerDetailData {
+  customer: CrmCustomer;
+  deals: CrmDeal[];
+  enquiries: {
+    _id: string;
+    referenceId: string;
+    requestType: EnquiryType;
+    status: EnquiryStatus;
+    paymentStatus: EnquiryPaymentStatus;
+    totalAmount: number;
+    quotedAmount: number | null;
+    paidAt: string | null;
+    createdAt: string;
+  }[];
+  payments: {
+    _id: string;
+    referenceId: string;
+    razorpayOrderId: string;
+    razorpayPaymentId: string | null;
+    amount: number;
+    currency: string;
+    mode: string;
+    status: string;
+    paidAt: string | null;
+    createdAt: string;
+  }[];
+  activities: CrmActivity[];
+}
+
+export type SupportedCurrency = 'USD' | 'INR' | 'EUR' | 'GBP' | 'AED' | 'CAD' | 'AUD';
+
 export interface SiteContentData {
+  settings?: {
+    currency: SupportedCurrency;
+    exchangeRate: number;
+  };
   hero: {
     headline: string;
     subheadline: string;

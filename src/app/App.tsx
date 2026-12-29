@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import { StoreProvider } from '../context/StoreContext';
 import { AdminAuthProvider } from '../context/AdminAuthContext';
+import { CustomerAuthProvider } from '../context/CustomerAuthContext';
 import { SiteContentProvider } from '../context/SiteContentContext';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
@@ -48,10 +49,12 @@ export default function App() {
     <BrowserRouter>
       <SiteContentProvider>
         <AdminAuthProvider>
-          <StoreProvider>
-            <ScrollToTop />
-            <AppShell />
-          </StoreProvider>
+          <CustomerAuthProvider>
+            <StoreProvider>
+              <ScrollToTop />
+              <AppShell />
+            </StoreProvider>
+          </CustomerAuthProvider>
         </AdminAuthProvider>
       </SiteContentProvider>
     </BrowserRouter>

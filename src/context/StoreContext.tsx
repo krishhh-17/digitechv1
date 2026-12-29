@@ -180,21 +180,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const toggleCompare = useCallback(
     (product: Product) => {
+      const exists = compareItems.some((item) => item.id === product.id);
+      if (exists) {
+        setCompareItems((prev) => prev.filter((item) => item.id !== product.id));
+        pushToast('Removed from comparison list', 'neutral');
+        return;
+      }
+      if (compareItems.length >= MAX_COMPARE_ITEMS) {
+        pushToast('Compare supports up to 3 products at a time', 'error');
+        return;
+      }
       setCompareItems((prev) => {
-        const exists = prev.some((item) => item.id === product.id);
-        if (exists) {
-          pushToast('Removed from comparison list', 'neutral');
-          return prev.filter((item) => item.id !== product.id);
-        }
-        if (prev.length >= MAX_COMPARE_ITEMS) {
-          pushToast('Compare supports up to 3 products at a time', 'error');
-          return prev;
-        }
-        pushToast('Added to comparison list', 'accent');
+        if (prev.some((item) => item.id === product.id)) return prev;
+        if (prev.length >= MAX_COMPARE_ITEMS) return prev;
         return [...prev, product];
       });
+      pushToast('Added to comparison list', 'accent');
     },
-    [pushToast]
+    [compareItems, pushToast]
   );
 
   const removeFromCompare = useCallback((productId: number) => {
@@ -217,17 +220,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const toggleWishlist = useCallback(
     (product: Product) => {
+      const exists = wishlistItems.some((item) => item.id === product.id);
+      if (exists) {
+        setWishlistItems((prev) => prev.filter((item) => item.id !== product.id));
+        pushToast('Removed from saved items', 'neutral');
+        return;
+      }
       setWishlistItems((prev) => {
-        const exists = prev.some((item) => item.id === product.id);
-        if (exists) {
-          pushToast('Removed from saved items', 'neutral');
-          return prev.filter((item) => item.id !== product.id);
-        }
-        pushToast('Saved to wishlist (this browser)', 'accent');
+        if (prev.some((item) => item.id === product.id)) return prev;
         return [...prev, product];
       });
+      pushToast('Saved to wishlist (this browser)', 'accent');
     },
-    [pushToast]
+    [wishlistItems, pushToast]
   );
 
   const saveEnquiry = useCallback((submission: EnquirySubmission) => {

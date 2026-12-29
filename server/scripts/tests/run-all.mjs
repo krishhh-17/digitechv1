@@ -8,6 +8,7 @@ import { runAuthAndRbacTests } from './test-auth-and-rbac.mjs';
 import { runAdminCrudAndUploadsTests } from './test-admin-crud-and-uploads.mjs';
 import { runEnquiriesFullFlowTests } from './test-enquiries-full-flow.mjs';
 import { runRazorpayWebhookTests } from './test-razorpay-webhooks.mjs';
+import { runCrmTests } from './test-crm.mjs';
 
 console.log(`Running DigiTech JS test suites against ${API_BASE}`);
 
@@ -18,6 +19,7 @@ const suites = [
   runAdminCrudAndUploadsTests,
   runEnquiriesFullFlowTests,
   runRazorpayWebhookTests,
+  runCrmTests,
 ];
 
 const results = [];

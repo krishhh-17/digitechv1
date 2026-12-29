@@ -52,6 +52,7 @@ async function startLocalDev(): Promise<void> {
       dbName: 'digitech',
       dbPath: DB_PATH,
       storageEngine: 'wiredTiger',
+      launchTimeout: 60000,
     },
   });
 

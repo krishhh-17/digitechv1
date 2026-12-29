@@ -6,7 +6,8 @@ import {
   getAdminContent,
   updateAdminContent,
 } from '../../services/adminService';
-import type { SiteContentData } from '../../types/store';
+import type { SiteContentData, SupportedCurrency } from '../../types/store';
+import { formatCurrency, SUPPORTED_CURRENCIES } from '../../utils/storeUtils';
 import { Button } from '../../components/ui/Button';
 
 export function AdminPagesContentPage() {
@@ -46,6 +47,7 @@ export function AdminPagesContentPage() {
     setSaving(true);
     try {
       const updated = await updateAdminContent({
+        settings: form.settings ?? { currency: 'USD', exchangeRate: 1 },
         hero: form.hero,
         workflow: form.workflow,
         about: form.about,
@@ -125,6 +127,86 @@ export function AdminPagesContentPage() {
       )}
 
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6">
+        {/* Store Currency */}
+        <section className="space-y-4 rounded-lg border border-[#E2E8F0] bg-white p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-base font-bold text-[#0F172A]">
+              Store Currency
+            </h2>
+            <span className="rounded bg-[#EEF6FC] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#0070B8]">
+              Preview ($100 base):{' '}
+              {formatCurrency(
+                100,
+                form.settings?.currency ?? 'USD',
+                form.settings?.exchangeRate ?? 1
+              )}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="cms-currency"
+                className="mb-1.5 block text-sm font-medium text-[#334155]"
+              >
+                Display currency
+              </label>
+              <select
+                id="cms-currency"
+                disabled={!isAdmin}
+                value={form.settings?.currency ?? 'USD'}
+                onChange={(e) => {
+                  const nextCode = e.target.value as SupportedCurrency;
+                  const preset = SUPPORTED_CURRENCIES.find((c) => c.code === nextCode);
+                  setForm({
+                    ...form,
+                    settings: {
+                      currency: nextCode,
+                      exchangeRate: preset?.defaultRateFromUsd ?? 1,
+                    },
+                  });
+                }}
+                className="h-10 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus:border-[#0070B8] focus:outline-none disabled:bg-[#F5F7FA]"
+              >
+                {SUPPORTED_CURRENCIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code} — {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label
+                htmlFor="cms-exchange-rate"
+                className="mb-1.5 block text-sm font-medium text-[#334155]"
+              >
+                Rate per 1 USD
+              </label>
+              <input
+                id="cms-exchange-rate"
+                type="number"
+                step="0.01"
+                min="0.01"
+                disabled={!isAdmin || (form.settings?.currency ?? 'USD') === 'USD'}
+                value={form.settings?.exchangeRate ?? 1}
+                onChange={(e) => {
+                  const nextRate = Number(e.target.value);
+                  setForm({
+                    ...form,
+                    settings: {
+                      currency: form.settings?.currency ?? 'USD',
+                      exchangeRate: Number.isFinite(nextRate) && nextRate > 0 ? nextRate : 1,
+                    },
+                  });
+                }}
+                className="h-10 w-full rounded-md border border-[#CBD5E1] px-3 text-sm tabular-nums text-[#0F172A] focus:border-[#0070B8] focus:outline-none disabled:bg-[#F5F7FA]"
+              />
+            </div>
+          </div>
+          <p className="text-xs text-[#64748B]">
+            Updates formatted prices across the storefront, cart, enquiries, and admin panel immediately after saving. Base product prices in MongoDB stay in USD.
+          </p>
+        </section>
+
         {/* Homepage Hero */}
         <section className="space-y-4 rounded-lg border border-[#E2E8F0] bg-white p-6">
           <h2 className="font-display text-base font-bold text-[#0F172A]">
@@ -312,7 +394,7 @@ export function AdminPagesContentPage() {
         {/* About Page */}
         <section className="space-y-4 rounded-lg border border-[#E2E8F0] bg-white p-6">
           <h2 className="font-display text-base font-bold text-[#0F172A]">
-            About Page (`/about`)
+            About Page (/about)
           </h2>
           <div>
             <label

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { AlertCircle, Download, Search, Trash2, X } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { AlertCircle, Briefcase, Download, Search, Trash2, X } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import {
@@ -11,6 +11,7 @@ import {
   getAdminUsers,
   updateAdminEnquiry,
 } from '../../services/adminService';
+import { convertEnquiryToCrmDeal } from '../../services/crmService';
 import type {
   AdminEnquiry,
   AdminStaffUser,
@@ -57,6 +58,7 @@ const PAYMENT_STATUS_BADGE: Record<EnquiryPaymentStatus, string> = {
 export function AdminEnquiriesPage() {
   const { isAdmin } = useAdminAuth();
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   const initialStatus =
     (searchParams.get('status') as EnquiryStatus | 'all') || 'all';
@@ -99,7 +101,23 @@ export function AdminEnquiriesPage() {
   const [editAssignedTo, setEditAssignedTo] = useState('');
   const [newNote, setNewNote] = useState('');
   const [savingDetail, setSavingDetail] = useState(false);
+  const [sendingToCrm, setSendingToCrm] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
+
+  const handleSendToCrm = async (enq: AdminEnquiry) => {
+    setSendingToCrm(true);
+    setDetailError(null);
+    try {
+      const res = await convertEnquiryToCrmDeal(enq._id);
+      navigate(`/admin/crm/customers?selected=${res.customer._id}`);
+    } catch (err) {
+      setDetailError(
+        err instanceof Error ? err.message : 'Could not convert enquiry to CRM deal.'
+      );
+    } finally {
+      setSendingToCrm(false);
+    }
+  };
 
   useEffect(() => {
     getAdminUsers()
@@ -716,7 +734,7 @@ export function AdminEnquiriesPage() {
                       />
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Button
                         type="submit"
                         size="sm"
@@ -724,6 +742,16 @@ export function AdminEnquiriesPage() {
                         className="flex-1"
                       >
                         {savingDetail ? 'Saving update…' : 'Update enquiry'}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        disabled={sendingToCrm}
+                        onClick={() => void handleSendToCrm(selectedEnquiry)}
+                      >
+                        <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{sendingToCrm ? 'Converting…' : 'Send to CRM'}</span>
                       </Button>
                       {isAdmin && (
                         <Button

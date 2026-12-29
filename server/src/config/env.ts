@@ -28,6 +28,7 @@ const baseEnvSchema = z.object({
   ),
   ADMIN_SEED_EMAIL: z.string().trim().email().default('admin@digitech.local'),
   ADMIN_SEED_PASSWORD: z.string().optional(),
+  FIREBASE_PROJECT_ID: z.string().trim().optional(),
 });
 
 export interface EnvConfig {
@@ -46,6 +47,7 @@ export interface EnvConfig {
   RAZORPAY_CURRENCY: 'USD' | 'INR';
   ADMIN_SEED_EMAIL: string;
   ADMIN_SEED_PASSWORD?: string;
+  FIREBASE_PROJECT_ID?: string;
 }
 
 export function parseEnv(rawEnv: NodeJS.ProcessEnv = process.env): EnvConfig {
@@ -107,6 +109,7 @@ export function parseEnv(rawEnv: NodeJS.ProcessEnv = process.env): EnvConfig {
     RAZORPAY_CURRENCY: parsed.RAZORPAY_CURRENCY,
     ADMIN_SEED_EMAIL: parsed.ADMIN_SEED_EMAIL,
     ADMIN_SEED_PASSWORD: parsed.ADMIN_SEED_PASSWORD || undefined,
+    FIREBASE_PROJECT_ID: parsed.FIREBASE_PROJECT_ID || undefined,
   };
 }
 
@@ -128,8 +131,21 @@ export function isCloudinaryConfigured(config: EnvConfig = env): boolean {
   );
 }
 
+export function isFirebaseConfigured(config: EnvConfig = env): boolean {
+  return !isPlaceholderOrEmpty(config.FIREBASE_PROJECT_ID);
+}
+
 export function getCorsOrigins(): string[] {
-  return env.CORS_ORIGIN.split(',')
+  const origins = env.CORS_ORIGIN.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
+
+  if (env.FIREBASE_PROJECT_ID && !isPlaceholderOrEmpty(env.FIREBASE_PROJECT_ID)) {
+    const webAppOrigin = `https://${env.FIREBASE_PROJECT_ID}.web.app`;
+    const firebaseAppOrigin = `https://${env.FIREBASE_PROJECT_ID}.firebaseapp.com`;
+    if (!origins.includes(webAppOrigin)) origins.push(webAppOrigin);
+    if (!origins.includes(firebaseAppOrigin)) origins.push(firebaseAppOrigin);
+  }
+
+  return origins;
 }

@@ -4,6 +4,7 @@ import { AppError } from '../../middleware/errorHandler';
 import { Enquiry, type EnquiryItemSnapshot } from '../../models/Enquiry';
 import { Product, type ProductImage } from '../../models/Product';
 import { applyCloudinaryAutoTransform } from '../products/products.mapper';
+import { syncCustomerFromEnquiry } from '../crm/crm.service';
 import type { CreateEnquiryBody } from './enquiries.schema';
 
 interface PopulatedCategoryRef {
@@ -138,6 +139,10 @@ export async function createPublicEnquiry(payload: CreateEnquiryBody) {
         items: snapshotItems,
         totalAmount,
         status: 'new',
+      });
+
+      await syncCustomerFromEnquiry(created).catch((crmErr) => {
+        console.warn('[CRM] Failed to sync customer from enquiry:', crmErr);
       });
 
       return {
