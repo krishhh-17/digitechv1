@@ -90,6 +90,8 @@ export function CustomerLoginPage() {
             type="button"
             onClick={() => {
               setMode('register');
+              setEmail('');
+              setPassword('');
               setError(null);
             }}
             className={`rounded py-1.5 text-sm font-medium transition-colors cursor-pointer ${
